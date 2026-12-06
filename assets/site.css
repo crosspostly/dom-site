@@ -831,6 +831,55 @@ p { margin: 0; }
 .hero h1 { font-size: clamp(2rem, 3.6vw, 3.5rem); }
 :lang(ru) .section h2 { font-size: clamp(1.75rem, 3.1vw, 2.7rem); }
 
+/* ---------- contact ---------- */
+
+.touch {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.touch__label {
+  margin: 0 0 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8f96ad;
+}
+
+.touch__mail, .touch__link { margin: 0; font-size: 17px; color: #fff; }
+.touch__mail a, .touch__link a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.28); }
+.touch__mail a:hover, .touch__link a:hover { border-bottom-color: #fff; }
+.touch .mail { font-size: 21px; }
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 26px;
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.facts > div { font-size: 13.5px; line-height: 1.45; }
+.facts span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8f96ad;
+  margin-bottom: 3px;
+}
+.facts b { color: #e7eaf3; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .facts { grid-template-columns: 1fr; }
+}
+
 /* ---------- hero proof strip ---------- */
 
 .proof {
