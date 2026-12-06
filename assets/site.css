@@ -933,9 +933,13 @@ p { margin: 0; }
 
 .compare--one { grid-template-columns: 1fr; }
 
+.case__left .compare { display: block; }
+
 .case__left .ba {
-  aspect-ratio: auto;
-  height: clamp(240px, 33vw, 460px);
+  width: 100%;
+  aspect-ratio: 1200 / 806;
+  height: clamp(320px, 40vw, 560px);
+  max-width: 780px;
 }
 
 .case__note {
