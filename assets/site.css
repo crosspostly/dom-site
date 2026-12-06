@@ -935,11 +935,13 @@ p { margin: 0; }
 
 .case__left .compare { display: block; }
 
+.case__left { min-width: 0; max-width: 100%; }
+
 .case__left .ba {
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 1200 / 806;
-  height: clamp(320px, 40vw, 560px);
-  max-width: 780px;
+  height: auto;
 }
 
 .case__note {
