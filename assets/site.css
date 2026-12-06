@@ -272,7 +272,7 @@ p { margin: 0; }
 }
 
 .hero__lead {
-  margin-top: 22px;
+  margin-top: 18px;
   font-size: clamp(16px, 1.35vw, 19px);
   line-height: 1.6;
   color: #d3d7e4;
@@ -283,14 +283,14 @@ p { margin: 0; }
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 34px;
+  margin-top: 26px;
 }
 
 .hero__facts {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 22px;
-  margin-top: 40px;
+  margin-top: 22px;
   font-family: var(--mono);
   font-size: 11.5px;
   letter-spacing: 0.06em;
@@ -827,7 +827,100 @@ p { margin: 0; }
 
 /* Russian runs longer: tighten the display sizes a notch. */
 :lang(ru) .hero h1 { font-size: clamp(2rem, 4.2vw, 3.7rem); }
+
+.hero h1 { font-size: clamp(2rem, 3.6vw, 3.5rem); }
 :lang(ru) .section h2 { font-size: clamp(1.75rem, 3.1vw, 2.7rem); }
+
+/* ---------- hero proof strip ---------- */
+
+.proof {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.proof li {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #c3c8d8;
+  overflow-wrap: anywhere;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.proof b { color: #fff; font-weight: 700; }
+
+/* ---------- more shipped work ---------- */
+
+.ship {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 28px);
+  margin-top: clamp(24px, 3vw, 38px);
+}
+
+.extra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.extra > span { min-width: 0; overflow-wrap: anywhere; }
+.extra > b { white-space: normal; text-align: right; max-width: 45%; }
+
+.ship__item {
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(18px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+}
+
+.ship__item h3 {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.ship__meta {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.ship__item p:not(.ship__meta) {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0 0 16px;
+}
+
+.ship__link {
+  margin-top: auto;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--acc);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.ship__link:hover { border-bottom-color: var(--acc); }
+
+@media (max-width: 860px) {
+  .ship { grid-template-columns: 1fr; }
+}
 
 /* ---------- request form ---------- */
 
