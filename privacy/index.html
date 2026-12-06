@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and cookies — DOM</title>
+<meta name="description" content="No analytics, no ad pixels, no cookies. What we store when you write to us, and how to have it deleted.">
+
+<link rel="alternate" hreflang="en" href="https://clubika.online/privacy/">
+<link rel="alternate" hreflang="ru" href="/ru/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacy and cookies — DOM">
+<meta property="og:description" content="No analytics, no ad pixels, no cookies. What we store when you write to us, and how to have it deleted.">
+<meta property="og:url" content="https://clubika.online/privacy/">
+<meta property="og:image" content="https://clubika.online/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#131728">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch.png">
+<link rel="preload" href="/assets/fonts.css" as="style">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="canonical" href="https://clubika.online/privacy/">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2.2 11.1h3.1v10.7h5.1v-6h3.2v6h5.1V11.1h3.1Z" fill="#c4615a"/></svg>
+      DOM <small>web studio</small>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#offer">What you get</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="top__side">
+      <div class="lang" aria-label="Language">
+        <span class="on" aria-current="true">EN</span>
+        <a href="/ru/" hreflang="ru" lang="ru">RU</a>
+      </div>
+      <a class="btn btn--solid btn--sm" href="mailto:ceo@clubika.online?subject=Website%20brief">Start a brief</a>
+    </div>
+  </div>
+</header>
+
+
+<section class="deep">
+  <div class="wrap">
+    <p class="eyebrow">Legal</p>
+    <h1>Privacy and cookies</h1>
+    <p class="section__lead" style="margin-top:14px">We collect as little as possible, because a business site does not need to profile its visitors. Last updated 6 December 2026.</p>
+
+    <div class="prose reveal" style="margin-top:36px">
+      <h2>This site</h2>
+      <p>No third-party analytics, no advertising pixels, no social embeds, no fonts loaded from Google. Fonts, styles and scripts are served from clubika.online itself. There is no cookie banner because there are no cookies to consent to.</p>
+      <p>Our hosting provider (GitHub Pages) keeps standard server logs — IP address, browser, requested page, time — for security and abuse prevention. We do not have a dashboard that shows us who visited.</p>
+
+      <h2>When you write to us</h2>
+      <p>If you send an email or a Telegram message, we store it so we can answer and, if we work together, so we can find the project history later. Mail runs on Zoho Mail. We do not put your address on a mailing list and we do not sell or share it.</p>
+      <p>What we keep: your name, contacts, the brief and the files you send. How long: two years after the last message, or until you ask us to delete it.</p>
+
+      <h2>Photographs of your property</h2>
+      <p>Photographs you send or we shoot are stored on our own storage, used to do the work and to show the result in our portfolio unless you ask otherwise. We do not publish a property's photos without the owner's permission.</p>
+
+      <h2>Your rights</h2>
+      <p>Ask us what we hold about you, ask for a copy, ask us to correct or delete it: <a href="mailto:ceo@clubika.online">ceo@clubika.online</a>. We answer within 30 days. If you are in the EU, you also have the right to complain to your local data protection authority.</p>
+
+      <h2>Who processes data for us</h2>
+      <p>GitHub (hosting, US), Zoho (mail, US/EU). Both are used as processors only. No other third party receives your data.</p>
+
+      <h2>Contact</h2>
+      <p>Pavel Shekhov, trading as DOM · <a href="mailto:ceo@clubika.online">ceo@clubika.online</a> · full legal details on request and on every invoice.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <span>DOM · web studio for small business · Clubika</span>
+    <span>© 2026 · <a href="mailto:ceo@clubika.online">ceo@clubika.online</a> · <a href="https://t.me/daoqub" target="_blank" rel="noopener">Telegram</a> · <a href="/ru/" lang="ru" hreflang="ru">Русский</a></span>
+  </div>
+  <div class="wrap foot__row" style="margin-top:22px;align-items:flex-start">
+    <div class="foot__legal">
+      <p style="margin:0 0 8px;color:#c3c8d8">Project details: DOM is a project of the Clubika studio. Business name and registration number are published in the Contract Offer; the address and the registration record are in the About page.</p>
+      <p style="margin:0">Registered address, tax ID and bank details are sent with every invoice and are available on request: <a href="mailto:ceo@clubika.online">ceo@clubika.online</a>. No third-party analytics and no trackers on this site.</p>
+    </div>
+    <span><a href="/terms/">Terms and offer</a> · <a href="/privacy/">Privacy</a> · <a href="/start-here/">GPU stack</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  items.forEach(function (el) { io.observe(el); });
+})();
+</script>
+<script>
+/* before/after slider */
+(function () {
+  document.querySelectorAll('[data-ba]').forEach(function (box) {
+    function set(clientX) {
+      var r = box.getBoundingClientRect();
+      var p = (clientX - r.left) / r.width * 100;
+      box.style.setProperty('--pos', Math.min(98, Math.max(2, p)) + '%');
+    }
+    var down = false;
+    box.addEventListener('pointerdown', function (e) { down = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
+    box.addEventListener('pointermove', function (e) { if (down) set(e.clientX); });
+    box.addEventListener('pointerup', function () { down = false; });
+    box.addEventListener('pointercancel', function () { down = false; });
+  });
+})();
+</script>
+</body>
+</html>

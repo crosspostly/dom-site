@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a studio needs a GPU — DOM</title>
+<meta name="description" content="Why the DOM studio rents GPU hours: our photo pipeline for hotels, what the model does and what we refuse to fake.">
+
+<link rel="alternate" hreflang="en" href="https://clubika.online/start-here/">
+<link rel="alternate" hreflang="ru" href="/ru/start-here/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Why a studio needs a GPU — DOM">
+<meta property="og:description" content="Why the DOM studio rents GPU hours: our photo pipeline for hotels, what the model does and what we refuse to fake.">
+<meta property="og:url" content="https://clubika.online/start-here/">
+<meta property="og:image" content="https://clubika.online/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#131728">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch.png">
+<link rel="preload" href="/assets/fonts.css" as="style">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="canonical" href="https://clubika.online/start-here/">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2.2 11.1h3.1v10.7h5.1v-6h3.2v6h5.1V11.1h3.1Z" fill="#c4615a"/></svg>
+      DOM <small>web studio</small>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#offer">What you get</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="top__side">
+      <div class="lang" aria-label="Language">
+        <span class="on" aria-current="true">EN</span>
+        <a href="/ru/" hreflang="ru" lang="ru">RU</a>
+      </div>
+      <a class="btn btn--solid btn--sm" href="mailto:ceo@clubika.online?subject=Website%20brief">Start a brief</a>
+    </div>
+  </div>
+</header>
+
+
+<section class="deep">
+  <div class="wrap">
+    <p class="eyebrow">Engineering notes</p>
+    <h1>Why a studio needs a GPU: our photo pipeline</h1>
+    <p class="section__lead" style="margin-top:14px">Hotel work is mostly photography, and photography is where AI actually earns its keep: not in the copy, but in the pixels. This page is the honest version of our stack — what runs on GPU, what does not, and why we would rather rent a GPU for an hour than sell you a subscription.</p>
+
+    <div class="deep__grid">
+      <div class="prose reveal">
+        <h2>What the GPU actually does</h2>
+        <p>Four jobs, all of them the same shape: one image in, one image out, a few seconds each. Batch them and the GPU stops being exotic and becomes the cheapest part of the day.</p>
+        <p><b>1. Upscaling and detail recovery.</b> A 4000-pixel phone shot is fine for a phone and thin for a full-width hero. A super-resolution model rebuilds detail instead of smearing it — the difference is visible next to a bicubic resize at the same zoom.</p>
+        <p><b>2. Noise and low light.</b> Hotel rooms are shot late, with a phone, at ISO 1600+. A denoiser trained on real sensor noise keeps the fabric weave and drops the colour blotches; a classic filter erases both.</p>
+        <p><b>3. Masked retouch.</b> Segmenting a lamp, a bed, a window and replacing them — or fixing the lamp's colour — needs a segmentation model. Doing it by hand is an hour per frame; the model gets us to a five-minute proof and a human decides.</p>
+        <p><b>4. Re-staging a room.</b> Generative fill removes the kettle cable, the bin, the guest's shoes. This is where we are strict: nothing is added that a guest will not find in the room. Removing clutter is editing; adding a view that is not there is fraud.</p>
+
+        <h2>Why we need GPU hours, not a subscription</h2>
+        <p>Our volume is bursty: twenty rooms on a Tuesday, nothing for two weeks. A rented GPU billed by the hour costs cents per run and stops when the batch is done. A per-seat creative subscription costs the same every month whether we use it or not — and it cannot run 400 frames overnight.</p>
+        <p>We also keep the model weights and the prompts, so a client's room is never sent to a third-party SaaS to be "improved". The pipeline runs in our own account, on a machine that exists only for that batch, and the files land on our storage.</p>
+
+        <h2>What we will not do</h2>
+        <p>No AI-written reviews. No fake "perfect" rooms — the room you see is the room you book. No stock photos in a portfolio. Every before/after on this site is a real frame from a real property, and we keep the originals to prove it.</p>
+        <p>On the web side the stack is deliberately boring: static HTML, one CSS file, self-hosted fonts, no framework, no build step. It loads fast, it is cheap to host, and anyone can maintain it after us. The GPU is for photos; the site should never need one.</p>
+      </div>
+
+      <aside class="spec-table reveal">
+        <dl>
+          <div><dt>GPU</dt><dd>Rented by the hour</dd></div>
+          <div><dt>Job length</dt><dd>1–15 min per batch</dd></div>
+          <div><dt>Typical batch</dt><dd>20–50 frames</dd></div>
+          <div><dt>Input</dt><dd>Phone JPEG / HEIC, 12–50 MP</dd></div>
+          <div><dt>Output</dt><dd>1400–2600 px, sRGB, 80–85 q</dd></div>
+          <div><dt>Human step</dt><dd>Review every frame</dd></div>
+          <div><dt>Where data lives</dt><dd>Our account only</dd></div>
+          <div><dt>Client files</dt><dd>Returned, originals kept</dd></div>
+          <div><dt>Site stack</dt><dd>Static HTML, no framework</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <p style="margin-top:34px"><a class="btn btn--solid" href="mailto:ceo@clubika.online?subject=Photo%20work%20for%20a%20hotel">Send a room photo, get a test edit</a></p>
+  </div>
+</section>
+
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <span>DOM · web studio for small business · Clubika</span>
+    <span>© 2026 · <a href="mailto:ceo@clubika.online">ceo@clubika.online</a> · <a href="https://t.me/daoqub" target="_blank" rel="noopener">Telegram</a> · <a href="/ru/" lang="ru" hreflang="ru">Русский</a></span>
+  </div>
+  <div class="wrap foot__row" style="margin-top:22px;align-items:flex-start">
+    <div class="foot__legal">
+      <p style="margin:0 0 8px;color:#c3c8d8">Project details: DOM is a project of the Clubika studio. Business name and registration number are published in the Contract Offer; the address and the registration record are in the About page.</p>
+      <p style="margin:0">Registered address, tax ID and bank details are sent with every invoice and are available on request: <a href="mailto:ceo@clubika.online">ceo@clubika.online</a>. No third-party analytics and no trackers on this site.</p>
+    </div>
+    <span><a href="/terms/">Terms and offer</a> · <a href="/privacy/">Privacy</a> · <a href="/start-here/">GPU stack</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  items.forEach(function (el) { io.observe(el); });
+})();
+</script>
+<script>
+/* before/after slider */
+(function () {
+  document.querySelectorAll('[data-ba]').forEach(function (box) {
+    function set(clientX) {
+      var r = box.getBoundingClientRect();
+      var p = (clientX - r.left) / r.width * 100;
+      box.style.setProperty('--pos', Math.min(98, Math.max(2, p)) + '%');
+    }
+    var down = false;
+    box.addEventListener('pointerdown', function (e) { down = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
+    box.addEventListener('pointermove', function (e) { if (down) set(e.clientX); });
+    box.addEventListener('pointerup', function () { down = false; });
+    box.addEventListener('pointercancel', function () { down = false; });
+  });
+})();
+</script>
+</body>
+</html>
