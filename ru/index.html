@@ -38,6 +38,7 @@
       <a href="#pricing">Цены</a>
       <a href="/ru/start-here/">GPU-стек</a>
       <a href="/ru/about/">О студии</a>
+      <a href="#brief-form">Заявка</a>
       <a href="#contact">Связь</a>
     </nav>
     <div class="top__side">
@@ -276,7 +277,7 @@
       <div class="extra"><span>Съёмка на месте, полдня, до 15 кадров</span><b>$149</b></div>
       <div class="extra"><span>Комплект: сайт + съёмка + обработка одним проектом</span><b>по запросу</b></div>
     </div>
-    <p class="reveal" style="margin-top:24px"><a class="btn btn--outline btn--sm" href="mailto:ceo@clubika.online?subject=%D0%A4%D0%BE%D1%82%D0%BE%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D1%82%D0%B5%D0%BB%D1%8F">Прислать фото на оценку</a></p>
+    <p class="reveal" style="margin-top:26px"><a class="btn btn--outline btn--sm" href="mailto:ceo@clubika.online?subject=%D0%A4%D0%BE%D1%82%D0%BE%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D1%82%D0%B5%D0%BB%D1%8F">Прислать фото на оценку</a> <a class="btn btn--solid btn--sm" href="#brief-form" style="margin-left:8px">Или заполнить форму</a></p>
   </div>
 </section>
 
@@ -297,6 +298,59 @@
       <div class="flow__row reveal"><span class="flow__num">05</span><span class="flow__name">Бронь и связь</span><span class="flow__desc">Форма прямой брони, WhatsApp, карта, рабочая почта на вашем домене. Без комиссии агрегаторов посередине.</span></div>
       <div class="flow__row reveal"><span class="flow__num">06</span><span class="flow__name">Запуск и передача</span><span class="flow__desc">Домен, HTTPS, хостинг — и все файлы уходят вам. Два круга правок после запуска бесплатно.</span></div>
     </div>
+  </div>
+</section>
+
+<section class="section" id="brief-form">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div>
+        <p class="eyebrow">Заявка</p>
+        <h2 style="margin-top:14px">Оставьте заявку.</h2>
+        <p class="section__lead">Без регистрации, рассылок и звонков, если не попросите. Четыре поля, форма открывает почтовую программу с уже готовым письмом — вы видите, что именно отправляете.</p>
+      </div>
+    </div>
+
+    <form class="req reveal" data-req novalidate>
+      <div class="req__grid">
+        <label class="field">
+          <span>Имя</span>
+          <input type="text" name="name" autocomplete="name" required>
+        </label>
+        <label class="field">
+          <span>Почта</span>
+          <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label class="field">
+          <span>Бизнес и город</span>
+          <input type="text" name="business" placeholder="Отель, Пенанг" required>
+        </label>
+        <label class="field">
+          <span>Что нужно</span>
+          <select name="service">
+            <option value="Сайт ($99)">Сайт — $99</option>
+            <option value="Сайт с разделами ($249)">Сайт с разделами — $249</option>
+            <option value="Обработка фото">Обработка фото</option>
+            <option value="Съёмка + обработка">Съёмка + обработка</option>
+            <option value="Сайт и фото одним проектом">Сайт и фото одним проектом</option>
+            <option value="Пока не знаю">Пока не знаю</option>
+          </select>
+        </label>
+      </div>
+      <label class="field field--wide">
+        <span>Чем занимается бизнес и что должна сделать страница</span>
+        <textarea name="note" rows="3" placeholder="Гостевой дом на восемь номеров. Хотим, чтобы гости бронировали напрямую, а не через агрегаторы."></textarea>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="consent" required>
+        <span>Согласен(на), что данные выше используются для ответа на заявку, как описано в <a href="/ru/privacy/">политике конфиденциальности</a>.</span>
+      </label>
+      <div class="req__foot">
+        <button class="btn btn--solid" type="submit">Открыть письмо с заявкой</button>
+        <p class="req__alt">Или напишите напрямую: <a href="mailto:ceo@clubika.online">ceo@clubika.online</a> · Telegram <a href="https://t.me/daoqub" target="_blank" rel="noopener">@daoqub</a></p>
+      </div>
+      <p class="req__msg" data-req-msg role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>
 
@@ -512,6 +566,53 @@
     box.addEventListener('pointermove', function (e) { if (down) set(e.clientX); });
     box.addEventListener('pointerup', function () { down = false; });
     box.addEventListener('pointercancel', function () { down = false; });
+  });
+})();
+</script>
+<script>
+/* request form -> mailto */
+(function () {
+  var form = document.querySelector('[data-req]');
+  if (!form) return;
+  var msg = form.querySelector('[data-req-msg]');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = new FormData(form);
+    var name = (d.get('name') || '').trim();
+    var email = (d.get('email') || '').trim();
+    var biz = (d.get('business') || '').trim();
+    var svc = d.get('service') || '';
+    var note = (d.get('note') || '').trim();
+    if (!name || !email || !biz) {
+      msg.dataset.state = 'err';
+      msg.textContent = 'Заполните имя, почту и бизнес.';
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.dataset.state = 'err';
+      msg.textContent = 'Похоже, адрес почты недописан.';
+      return;
+    }
+    if (!d.get('consent')) {
+      msg.dataset.state = 'err';
+      msg.textContent = 'Поставьте галочку согласия, иначе мы не сможем ответить.';
+      return;
+    }
+    var body = [
+      'Имя: ' + name,
+      'Почта: ' + email,
+      'Бизнес: ' + biz,
+      'Нужно: ' + svc,
+      '',
+      'Детали:',
+      note || '—'
+    ].join('\n');
+    var href = 'mailto:ceo@clubika.online'
+      + '?subject=' + encodeURIComponent('Заявка — ' + biz)
+      + '&body=' + encodeURIComponent(body);
+    msg.dataset.state = 'ok';
+    msg.textContent = 'Открываем почтовую программу. Если ничего не произошло — напишите на ceo@clubika.online.';
+    window.location.href = href;
   });
 })();
 </script>

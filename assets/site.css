@@ -829,6 +829,98 @@ p { margin: 0; }
 :lang(ru) .hero h1 { font-size: clamp(2rem, 4.2vw, 3.7rem); }
 :lang(ru) .section h2 { font-size: clamp(1.75rem, 3.1vw, 2.7rem); }
 
+/* ---------- request form ---------- */
+
+.req {
+  margin-top: clamp(24px, 3vw, 38px);
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.req__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field { display: block; }
+.field--wide { margin-top: 16px; }
+
+.field > span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 15.5px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong, #cfc8bb);
+  border-radius: 8px;
+  padding: 11px 13px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field textarea { resize: vertical; }
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+  border-color: var(--acc);
+}
+
+.field input:user-invalid,
+.field textarea:user-invalid { border-color: #b4472f; }
+
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 18px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.check input { width: 17px; height: 17px; margin-top: 2px; flex: none; accent-color: var(--acc); }
+
+.req__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 22px;
+}
+
+.req__alt { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+.req__msg {
+  margin: 14px 0 0;
+  font-size: 14px;
+  min-height: 1em;
+}
+
+.req__msg[data-state="err"] { color: #b4472f; }
+.req__msg[data-state="ok"] { color: var(--live); }
+
+@media (max-width: 620px) {
+  .req__grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- case study ---------- */
 
 .case {
@@ -1120,6 +1212,11 @@ p { margin: 0; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .plans { grid-template-columns: 1fr; }
   .plan__for { min-height: 0; }
+}
+
+@media (max-width: 1120px) {
+  .nav { gap: 14px; }
+  .nav a { font-size: 13.5px; }
 }
 
 @media (max-width: 900px) {
