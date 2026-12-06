@@ -27,7 +27,17 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+[id] { scroll-margin-top: 84px; }
+
+@media (max-width: 900px) {
+  html { scroll-padding-top: 118px; }
+  [id] { scroll-margin-top: 118px; }
+}
 
 body {
   margin: 0;
@@ -1377,13 +1387,36 @@ p { margin: 0; }
 }
 
 @media (max-width: 900px) {
-  .nav { display: none; }
-  .top__row { gap: 16px; }
+  .top__row {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 0 2px;
+    gap: 10px 14px;
+  }
+  .brand { order: 1; }
+  .top__side { order: 2; }
+  .nav {
+    order: 3;
+    width: 100%;
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a {
+    font-size: 13.5px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .top .btn--sm { padding: 8px 12px; font-size: 12.5px; }
 }
 
 @media (max-width: 760px) {
   body { font-size: 16px; }
-  .top__row { height: 60px; gap: 14px; }
+  .top__row { height: auto; padding: 8px 0 2px; gap: 10px 12px; }
   .brand small { display: none; }
   .work { grid-template-columns: 1fr; }
   .scope { grid-template-columns: 1fr; }
