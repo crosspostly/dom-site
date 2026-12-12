@@ -1,0 +1,5 @@
+﻿object;booking;model;checkout;hotel_gross_rub;ota_gross_rub;ota_fee_rub;ota_minus_hotel_gross_rub;separate_settlement_rub;month_status
+H01;OST-101;Merchant;2026-11-02;12000;12000;1800;0;10200;match
+H01;OST-102;Merchant;2026-11-19;10000;12000;1800;2000;10200;review_gross
+H01;OST-103;Agency;2026-11-24;6000;6000;900;0;-900;match
+H01;OST-104;Merchant;2026-12-02;8000;8000;1200;0;0;next_month
