@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A hotel payout can match the bank deposit while a booking still shows the wrong amount. Compare the two checks in a downloadable example.">
+<link rel="canonical" href="https://clubika.online/portfolio/articles/ota-payout-reconciliation/">
+<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/portfolio/style.css"><link rel="stylesheet" href="/portfolio/case-evidence.css"><link rel="stylesheet" href="/portfolio/articles/journal.css">
+<title>The OTA payout matched. One booking still needs a check · Pavel Shekhov</title></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="shell mast"><a class="wordmark" href="/portfolio/"><span>PS</span> Pavel Shekhov</a><nav aria-label="Main navigation"><a href="/portfolio/articles/">Articles</a><a href="/portfolio/#work">Portfolio</a></nav></header>
+<main id="main"><article class="shell detail journal"><header class="case-hero"><p class="label eyebrow">Hotel operations</p><h1>The OTA payout matched. One booking still needs a check.</h1><p class="lede">A $1,900 deposit matches the settlement statement to the cent. But the hotel's system shows $1,000 for a stay that the online travel agency (OTA) lists at $1,200. You have two questions, and only the first is closed.</p><p class="journal-byline">Pavel Shekhov · <time datetime="2026-12-13">13 December 2026</time></p></header>
+<div class="journal-body"><h2>What went into the $1,900 deposit?</h2><p>This is a fictional example. The amounts illustrate how to reconcile a payout, not the fees or policy of a particular agency.</p>
+<div style="overflow-x:auto"><table><caption>Four reservations and one adjustment</caption><thead><tr><th scope="col">Reservation</th><th scope="col">Hotel record</th><th scope="col">OTA record</th><th scope="col">OTA fee</th><th scope="col">Effect on payout</th></tr></thead><tbody>
+<tr><th scope="row">A-101</th><td>$1,200</td><td>$1,200</td><td>$180</td><td>+$1,020</td></tr>
+<tr><th scope="row">A-102</th><td>$1,000</td><td>$1,200</td><td>$180</td><td>+$1,020</td></tr>
+<tr><th scope="row">A-103</th><td>$600</td><td>$600</td><td>$90</td><td>−$90; guest paid hotel</td></tr>
+<tr><th scope="row">A-104</th><td>$800</td><td>$800</td><td>$120</td><td>Not in this payout</td></tr>
+<tr><th scope="row">Adjustment</th><td>—</td><td>—</td><td>—</td><td>−$50; documented separately</td></tr>
+</tbody></table></div>
+<p>The first two stays account for $2,040 after fees. Subtract the $90 offset and the documented $50 adjustment and you get $1,900. That is exactly what the bank received.</p>
+<p>A-102 is still $200 apart <em>before fees</em>. Check what changed on that stay: dates, room rate or an adjustment recorded in only one system. If the amount is corrected, check the revised fee and settlement before treating any part of that $200 as money due.</p>
+<h2>Keep two checks on the page</h2>
+<p><strong>Booking against booking:</strong> match records by property and OTA reservation ID. Check duplicate IDs before joining the exports. Compare dates, status, gross amount and fee. If a record is missing, mark it missing rather than filling it with zero.</p>
+<p><strong>Settlement against bank:</strong> match by payout ID or bank reference. Use the transactions and adjustments listed in that settlement, even if their stay dates fall in different months. In this example A-104 stays out of the calculation until you see it in a settlement.</p>
+<p><a href="ota-reconciliation-example.csv" download>Download the example CSV</a>. Add the amounts in its last column, then compare the two gross amounts on A-102. The deposit difference should be $0; the booking difference is $200.</p>
+</div></article></main><footer class="shell footer"><span>Pavel Shekhov</span><a href="/portfolio/articles/">All articles</a></footer></body></html>
