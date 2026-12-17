@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hotel booking grid demo · DOM / Clubika</title>
+<meta name="description" content="See arrivals across channels in one calendar. Try a new Booking.com or Agoda reservation, or add a direct booking and see which nights would close across channels.">
+<link rel="canonical" href="https://clubika.online/automation/">
+<link rel="alternate" hreflang="en" href="https://clubika.online/automation/">
+<link rel="alternate" hreflang="ru" href="https://clubika.online/automation/ru/">
+<link rel="stylesheet" href="demo.css">
+<script defer src="inventory.js"></script><script defer src="demo.js"></script>
+</head>
+<body>
+<header class="mast wrap"><a class="wordmark" href="../photography/">DOM<span>.</span><small>CLUBIKA</small></a><a class="languages" href="ru/" lang="ru">Русский</a></header>
+<main class="wrap">
+<div class="intro"><a class="back" href="../photography/">← Hotel photography</a><p class="kicker">CLUBIKA / HOTEL AUTOMATION</p><h1>Hotel booking grid demo</h1><p class="lead">See arrivals across channels in one calendar. Try a new Booking.com or Agoda reservation, or add a direct booking and see which nights would close across channels.</p><p class="notice">Interactive demo · Sample dates only. No changes are sent to Booking.com, Agoda, Google Sheets, or Google Calendar.</p></div>
+<section class="panel calendar"><div class="section-head"><div><h2>Room availability</h2><p>12–18 July 2027 · Each room represents one sellable unit</p></div><button id="reset" class="ghost small" type="button">Reset demo</button></div>
+<div class="table-scroll" tabindex="0" aria-label="Room availability"><table id="grid" aria-label="Room availability"></table></div><ul class="legend"><li><span class="swatch free" aria-hidden="true"></span>Free</li><li><span class="swatch booking" aria-hidden="true"></span>Booking.com</li><li><span class="swatch agoda" aria-hidden="true"></span>Agoda</li><li><span class="swatch direct" aria-hidden="true"></span>Direct booking</li><li><span class="swatch block" aria-hidden="true"></span>Blocked</li></ul></section>
+<div class="actions">
+<section class="panel"><h2>Simulate an incoming reservation</h2><p>Choose a channel, then add, move, or cancel its sample reservation. Watch the grid and change log update.</p>
+<label for="channel">Channel</label><select id="channel"><option value="booking">Booking.com</option><option value="agoda">Agoda</option></select>
+<div class="buttons"><button id="add" type="button">Add booking</button><button id="move" class="ghost" type="button">Move dates</button><button id="cancel" class="ghost" type="button">Cancel booking</button></div></section>
+<section class="panel"><h2>Enter a booking or close dates</h2><p>Make a change from the hotel’s side, as you would in a connected spreadsheet.</p>
+<form id="manual"><div class="fields"><div><label for="room">Room</label><select id="room"></select></div><div><label for="kind">Action</label><select id="kind"><option value="direct">Direct booking</option><option value="block">Block dates</option></select></div><div><label for="arrival">Check-in / first night</label><select id="arrival"></select></div><div><label for="checkout">Checkout / first free day</label><select id="checkout"></select></div></div><button>Apply to grid</button></form></section>
+</div>
+<p class="feedback" id="feedback" role="status">Ready. Try an action above.</p>
+<section class="panel log"><h2>Sync log</h2><p>Preview of the availability changes. Actual payloads depend on your connected channel manager.</p><p id="empty">No changes yet. Run a sample action to see the result.</p><ol id="events"></ol></section>
+</main>
+<footer><div class="wrap foot"><h2>Would you like to use a grid like this for your property?</h2><a href="mailto:ceo@clubika.online">Discuss your setup ↗</a></div></footer>
+</body></html>

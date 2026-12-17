@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шахматка бронирований · DOM / Clubika</title>
+<meta name="description" content="Все заезды в одном календаре. Добавьте бронь с Booking.com или Agoda либо внесите прямую бронь и посмотрите, какие даты закрылись бы на каналах.">
+<link rel="canonical" href="https://clubika.online/automation/ru/">
+<link rel="alternate" hreflang="en" href="https://clubika.online/automation/">
+<link rel="alternate" hreflang="ru" href="https://clubika.online/automation/ru/">
+<link rel="stylesheet" href="../demo.css">
+<script defer src="../inventory.js"></script><script defer src="../demo.js"></script>
+</head>
+<body>
+<header class="mast wrap"><a class="wordmark" href="../../photography/ru/">DOM<span>.</span><small>CLUBIKA</small></a><a class="languages" href="../" lang="en">English</a></header>
+<main class="wrap">
+<div class="intro"><a class="back" href="../../photography/ru/">← Фотопортфолио отелей</a><p class="kicker">CLUBIKA / АВТОМАТИЗАЦИЯ ОТЕЛЕЙ</p><h1>Шахматка бронирований</h1><p class="lead">Все заезды в одном календаре. Добавьте бронь с Booking.com или Agoda либо внесите прямую бронь и посмотрите, какие даты закрылись бы на каналах.</p><p class="notice">Интерактивное демо · Тестовые даты. Сайт не отправляет изменения в Booking.com, Agoda, Google Таблицы или Google Календарь.</p></div>
+<section class="panel calendar"><div class="section-head"><div><h2>Доступность номеров</h2><p>12–18 июля 2027 · В примере каждый номер продаётся отдельно</p></div><button id="reset" class="ghost small" type="button">Сбросить демо</button></div>
+<div class="table-scroll" tabindex="0" aria-label="Доступность номеров"><table id="grid" aria-label="Доступность номеров"></table></div><ul class="legend"><li><span class="swatch free" aria-hidden="true"></span>Свободно</li><li><span class="swatch booking" aria-hidden="true"></span>Booking.com</li><li><span class="swatch agoda" aria-hidden="true"></span>Agoda</li><li><span class="swatch direct" aria-hidden="true"></span>Прямая бронь</li><li><span class="swatch block" aria-hidden="true"></span>Закрыто</li></ul></section>
+<div class="actions">
+<section class="panel"><h2>Входящая бронь с площадки</h2><p>Выберите площадку и добавьте, перенесите или отмените пробную бронь. Изменения отобразятся в шахматке и журнале.</p>
+<label for="channel">Площадка</label><select id="channel"><option value="booking">Booking.com</option><option value="agoda">Agoda</option></select>
+<div class="buttons"><button id="add" type="button">Добавить бронь</button><button id="move" class="ghost" type="button">Перенести даты</button><button id="cancel" class="ghost" type="button">Отменить бронь</button></div></section>
+<section class="panel"><h2>Внести бронь или закрыть даты</h2><p>Внесите изменение со стороны отеля, как в подключённой Google Таблице.</p>
+<form id="manual"><div class="fields"><div><label for="room">Номер</label><select id="room"></select></div><div><label for="kind">Действие</label><select id="kind"><option value="direct">Прямая бронь</option><option value="block">Закрыть даты</option></select></div><div><label for="arrival">Заезд / первая ночь</label><select id="arrival"></select></div><div><label for="checkout">Выезд / первый свободный день</label><select id="checkout"></select></div></div><button>Внести в шахматку</button></form></section>
+</div>
+<p class="feedback" id="feedback" role="status">Можно попробовать любое действие выше.</p>
+<section class="panel log"><h2>Журнал синхронизации</h2><p>Предпросмотр изменений доступности. Реальные команды зависят от подключённого менеджера каналов.</p><p id="empty">Пока изменений нет. Попробуйте создать или перенести бронь.</p><ol id="events"></ol></section>
+</main>
+<footer><div class="wrap foot"><h2>Хотите такую шахматку для своего отеля?</h2><a href="mailto:ceo@clubika.online">Обсудить подключение ↗</a></div></footer>
+</body></html>
