@@ -10,3 +10,20 @@
 html:lang(lo){--serif:"DOM Lao",system-ui,sans-serif}html:lang(th){--serif:"DOM Thai",system-ui,sans-serif}
 html:lang(lo) body,html:lang(th) body,.languages [lang="lo"],.languages [lang="th"]{font-family:"DOM Lao","DOM Thai",system-ui,sans-serif}
 .card-info{align-items:start}.card-info .teaser{margin-top:8px;color:var(--muted);font-size:15px;max-width:34em}.card-cta{display:inline-block;color:var(--brand);font-size:12px;font-weight:700;margin-top:10px;text-underline-offset:4px}.project:is(:hover,:focus-visible) .card-cta{text-decoration:underline}.case-lead{max-width:36em;margin-bottom:24px}.case-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,52px);border-block:1px solid var(--line);padding-block:26px 32px;margin-bottom:42px}.case-facts h2{font:700 12px/1.3 system-ui;letter-spacing:.07em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}.case-facts p{color:var(--muted);max-width:38ch}.case-gallery>h2{font:normal clamp(28px,4vw,48px)/1.1 var(--serif);letter-spacing:-.035em;margin:0 0 18px}.thumb img{object-fit:contain;background:#e9e1d8}.thumb img[fetchpriority="high"]{aspect-ratio:auto}.case-facts :lang(lo),.case-facts :lang(th){font-family:var(--serif);letter-spacing:normal}@media(max-width:700px){.case-facts{grid-template-columns:1fr;margin-bottom:30px}.case-facts p{max-width:54ch}.case-lead{margin-bottom:14px}}
+
+/* The follow-on offer on the photography index, after the real work. */
+.hotel-services{border-top:1px solid var(--line);padding-block:clamp(45px,7vw,92px);scroll-margin-top:18px}
+.hotel-services>.kicker{color:var(--brand)}
+.hotel-services h2{font:400 clamp(40px,5.8vw,84px)/1.1 var(--serif);letter-spacing:-.045em;margin:12px 0 10px}
+.hotel-services>.lead{max-width:680px}
+.services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.3vw,28px);margin-top:28px}
+.services-grid article{border:1px solid var(--line);background:#faf6ef;padding:clamp(17px,2vw,30px);min-width:0}
+.services-grid .kicker{color:var(--brand)}
+.services-grid h3{font:400 clamp(23px,2.6vw,37px)/1.16 var(--serif);letter-spacing:-.022em;margin:11px 0}
+.services-grid article>p:last-child,.services-note{color:var(--muted);font-size:15px}
+.services-note{margin-top:18px;max-width:820px}
+.services-cta{display:flex;flex-wrap:wrap;gap:9px 22px;align-items:center;margin-top:19px}
+.services-cta a{display:inline-flex;align-items:center;min-height:44px}
+.services-demo{background:var(--brand);color:white;text-decoration:none;padding:0 15px;font-weight:660}
+.services-demo:hover,.services-demo:focus-visible{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.services-grid{grid-template-columns:1fr}.services-grid h3{font-size:28px}}
