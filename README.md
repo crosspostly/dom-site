@@ -1,23 +1,12 @@
-# DOM — clubika.online
+# DOM / Clubika
 
-Site of the DOM web studio. Two languages, one page each: `index.html` (English) and `ru/index.html` (Russian).
+Статический сайт студии: [clubika.online](https://clubika.online/). Готовые HTML, CSS и JS в `main`; для развёртывания отдельная сборка не нужна.
 
-Static: no build step, no dependencies. Fonts are self-hosted in `assets/fonts/` (Onest, Golos Text, JetBrains Mono) and declared in `assets/fonts.css`.
+- `index.html`, `ru/index.html` — главная на английском и русском.
+- `photography/` — фотопортфолио гостиниц на EN / RU / LO / TH, отдельные кейсы и блок дополнительных услуг.
+- `automation/` — интерактивное демо шахматки EN / RU. Работает на тестовых данных; не меняет реальные брони.
+- `assets/` — стили, изображения и локальные шрифты главной; `CNAME` — домен GitHub Pages.
 
-## Structure
+[Фотопортфолио, автоматизация и проверка релиза](docs/hotel-portfolio-and-automation.md).
 
-- `index.html` — English page
-- `ru/index.html` — Russian page
-- `assets/site.css` — one stylesheet for both pages
-- `assets/work/*.jpg` — screenshots of the four live sites, taken from the published pages
-- `assets/fonts/` — self-hosted webfonts
-- `CNAME` — custom domain for GitHub Pages
-
-## Deploy
-
-Hosted on GitHub Pages from `main`, custom domain `clubika.online` (apex A records point to GitHub Pages).
-Update: `git add -A && git commit -m "update" && git push` — Pages rebuilds in about a minute.
-
-## Editing the copy
-
-Both pages are plain HTML; text sits directly in the markup. Prices and package contents live in the `#pricing` section of each file — change them in both languages.
+GitHub Pages публикует `main` на основном домене; тот же код доступен на [Vercel](https://dom-hotel-photography.vercel.app/). После изменений сверяйте нужные страницы на основном домене, включая мобильную версию. Цены и пакеты на главной редактируются в секции `#pricing` в обеих языковых версиях.
