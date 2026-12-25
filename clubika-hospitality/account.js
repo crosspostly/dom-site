@@ -297,7 +297,7 @@ function setupChat(){
  try{const result=await api('/account/applications/'+encodeURIComponent(currentApplication.applicationId)+'/messages',{method:'POST',privateRequest:true,body:{...body,idempotencyKey:retryKey(f,body)}});if(!Number.isInteger(result.data.seq)||result.data.from!=='me'||result.data.text!==body.text)throw new ApiError(502);resetKey(f);f.reset();status(f.querySelector('[role=status]'),t('Message sent.'));await loadMessages();}catch(e){status(f.querySelector('[role=status]'),errorMessage(e),true);}
  }));
 }
-for(const link of document.querySelectorAll('.locale-switch'))link.addEventListener('click',ev=>{if(token&&!confirm(t('Changing language opens another page. Save changes first; you may need to sign in again.')))ev.preventDefault();});
+for(const link of document.querySelectorAll('.locale-switch')){const next=new URL(link.href,location.origin),params=new URLSearchParams(location.search);if(['host','traveler'].includes(params.get('role')))next.searchParams.set('role',params.get('role'));if(params.get('view')==='market')next.searchParams.set('view','market');link.href=next.href;link.addEventListener('click',ev=>{if(token&&!confirm(t('Changing language opens another page. Save changes first; you may need to sign in again.')))ev.preventDefault();});}
 for(const b of document.querySelectorAll('.close-dialog'))b.addEventListener('click',()=>b.closest('dialog').close());
 if(enabled){$('unavailable').hidden=true;$('auth').hidden=false;setupChecks();fillAuth();setupEditor();setupMarket();setupChat();for(const b of document.querySelectorAll('[data-role]'))b.addEventListener('click',()=>selectRole(b.dataset.role));for(const tab of document.querySelectorAll('[data-view]'))tab.addEventListener('click',()=>showView(tab.dataset.view));}
 })();
