@@ -167,11 +167,11 @@ function setupEditor(){
 async function loadMarket(){
  const g=generation;showEmpty($('tasks'),'Looking for confirmed opportunities…');$('market-stats').hidden=true;
  let query=new URLSearchParams();for(const n of ['country','city','category']){const v=value($('market-filter'),n);if(v)query.set(n,v);}
- try{const r=await api('/marketplace/tasks'+(query.size?'?'+query:''));if(g!==generation)return;const tasks=Array.isArray(r.data.tasks)?r.data.tasks:null;if(!tasks)throw new ApiError(502);
+ try{const r=await api('/marketplace/tasks'+(query.size?'?'+query:''),{privateRequest:true});if(g!==generation)return;const tasks=Array.isArray(r.data.tasks)?r.data.tasks:null;if(!tasks)throw new ApiError(502);
   const parent=$('tasks');clear(parent);if(!tasks.length)showEmpty(parent,'No confirmed opportunities match this search yet. You can save your route and check back later.');
   for(const task of tasks){const card=element('article',null,'list-item');card.append(element('span',task.businessType||'Business','state'),element('h3',task.title||task.businessName||'Opportunity'),element('p',[task.businessName,task.city,task.country,dateText(task.dateFrom,task.dateTo)].filter(Boolean).join(' · '),'meta'),element('p',labelsText(task.categories)),element('p',labelsText(task.exchange)));if(task.description)card.append(element('p',task.description));const a=element('div',null,'actions');addAction(a,'Apply',()=>openApply(task),true);card.append(a);parent.append(card);}
  }catch(e){if(g===generation)showEmpty($('tasks'),errorMessage(e));}
- try{const r=await api('/marketplace/stats');if(g!==generation)return;const d=r.data;if(Object.keys(d).some(k=>typeof d[k]==='number'&&d[k]>0)){
+ try{const r=await api('/marketplace/stats',{privateRequest:true});if(g!==generation)return;const d=r.data;if(Object.keys(d).some(k=>typeof d[k]==='number'&&d[k]>0)){
   const parent=$('market-stats');clear(parent);for(const [k,l] of [['publishedTasks','Published requests'],['applications','Applications'],['accepted','Accepted collaborations']])if(Number.isInteger(d[k])&&d[k]>=0){const n=element('div',null,'stat');n.append(element('strong',d[k]),element('small',l));parent.append(n);}parent.hidden=!parent.children.length;
  }}catch{/* Never substitute unverified statistics. */}
 }
