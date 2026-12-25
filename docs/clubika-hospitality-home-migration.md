@@ -1,0 +1,8 @@
+# Clubika hospitality homepage — migration plan
+
+- Source for current studio site: main, index.html, git blob 2b9187098966aeeb27d2cb273999987fa767f411. Existing site is GitHub Pages with CNAME clubika.online.
+- Archive current English root as /studio/ (commit eb1c3c5975d961869a6a36c2da16493dad9b5902), retaining actual links and local /assets/. Only the archive's canonical, homepage and section links are adjusted. Existing main unchanged.
+- New root uses independently tested English hospitality marketplace frontend. New files use /clubika-hospitality/ namespace; existing portfolio, photography, automation, RU, About, Terms, Privacy, assets, CNAME and all existing subpages remain byte-for-byte unchanged. Old known root fragments (#work, #hotel-tools, #services, #offer, #how, #pricing, #brief-form, #contact) should resolve to the appropriate /studio/ anchors. New navigation has a Studio / Portfolio entry.
+- First isolated preview deployment of visual homepage: https://ffe27f3f.clubika-hotels.pages.dev/ (preview environment, prior canonical Pages deployment remains unchanged). This is not an account/cabinet release yet.
+- Release gate: verified English root and responsive navigation; actual secure signup confirmation email delivery and sign-in, two independent test roles, request creation/edit, application, accept/decline, private chat and real statistics. Existing subpages validate against pre-release URLs; no fake availability, listings or metrics.
+- Production release only after exact diff review and tested backend. Rollback: revert the root+new assets release commit (preserve the old studio copy and old navigation paths). No DNS change or new domain purchase.
