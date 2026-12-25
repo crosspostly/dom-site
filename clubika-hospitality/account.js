@@ -1,0 +1,231 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), config=window.CLUBIKA_PILOT_CONFIG||{};
+const skills=[['photography','Photography'],['ugc_content','UGC & content'],['social_media','Social media'],['website','Website'],['booking_schedule','Booking & schedules'],['automation','Automation'],['other','Other skill']];
+const exchanges=[['paid','Paid work'],['accommodation','Accommodation'],['meals','Meals']];
+const labels=Object.fromEntries([...skills,...exchanges]);
+const statusText={draft:'Draft',submitted:'Submitted',in_review:'In review',approved:'Approved',rejected:'Rejected',withdrawn:'Withdrawn',pending:'Pending',accepted:'Accepted',declined:'Declined'};
+const allowedBase=String(config.accountApiBase||'').replace(/\/$/,'');
+const fullEndpoint=(allowedBase==='https://clubika-pilot-accounts.sheepoff.workers.dev'||allowedBase===location.origin)?allowedBase+'/api/pilot':null;
+const enabled=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&fullEndpoint&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0;
+let token=null, expires=null, expiryTimer=null, challengeId=null, widgetId=null, requests=[], applications=[], currentRequest=null, currentTask=null, currentApplication=null, generation=0, notice=null;
+const pendingKeys=new WeakMap(), inFlight=new WeakSet();
+let entryRole=new URLSearchParams(location.search).get('role');if(!['host','traveler'].includes(entryRole))entryRole=null;
+function element(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;}
+function status(node,message,error=false){node.textContent=message;node.classList.toggle('error',error);}
+function banner(message,error=false){status($('global-status'),message,error);}
+function clear(node){node.replaceChildren();}
+function value(form,name){return form.elements.namedItem(name)?.value.trim()||'';}
+function checked(form,name){return [...form.querySelectorAll('input[name="'+name+'"]:checked')].map(e=>e.value);}
+function showEmpty(parent,text){clear(parent);parent.append(element('div',text,'empty-state'));}
+function setText(id,value){$(id).textContent=value==null?'':String(value);}
+function dateText(from,to){return from?(from+(to?' — '+to:'')):'Dates to agree';}
+function labelsText(values){return Array.isArray(values)?values.map(x=>labels[x]||'Other').join(' · '):'';}
+function statusBadge(s){const x=element('span',statusText[s]||'Status unavailable','state');x.dataset.status=s;return x;}
+function addAction(parent,name,handler,primary=false){const b=element('button',name,'button '+(primary?'primary':'secondary'));b.type='button';b.addEventListener('click',handler);parent.append(b);return b;}
+function retryKey(node,body){const s=JSON.stringify(body);let k=pendingKeys.get(node);if(k?.s!==s){k={s,id:crypto.randomUUID()};pendingKeys.set(node,k);}return k.id;}
+function resetKey(node){pendingKeys.delete(node);}
+function withBusy(node,handler){return async ev=>{if(ev?.preventDefault)ev.preventDefault();if(inFlight.has(node))return;inFlight.add(node);const buttons=node.matches('button')?[node]:[...node.querySelectorAll('button')];const previous=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{await handler(ev);}finally{buttons.forEach((b,i)=>b.disabled=previous[i]);inFlight.delete(node);}};}
+class ApiError extends Error{constructor(code,payload){super(code+'');this.code=code;this.payload=payload;}}
+async function api(path,{method='GET',body,privateRequest=false,authStart=false}={}){
+ if(!enabled)throw new ApiError(503);
+ if(privateRequest&&!token)throw new ApiError(401);
+ const headers={'Accept':'application/json'};if(body!==undefined)headers['Content-Type']='application/json';if(privateRequest)headers.Authorization='Bearer '+token;
+ let response;try{response=await fetch(fullEndpoint+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',cache:'no-store'});}catch{throw new ApiError(0);}
+ let data=null;try{data=await response.json();}catch{}
+ if(response.status===401&&privateRequest){clearSession('Your session expired. Please sign in again.');throw new ApiError(401);}
+ if(!response.ok)throw new ApiError(response.status,data);
+ if(response.status===204&&path==='/auth/logout')return {data:{},status:204};
+ if(!data||typeof data!=='object')throw new ApiError(502);
+ return {data,status:response.status};
+}
+function errorMessage(e){
+ if(e.code===400)return 'Please check your details and try again.'+(e.payload?.fields&&typeof e.payload.fields==='object'?' '+Object.values(e.payload.fields).filter(x=>typeof x==='string').slice(0,4).join(' '):'');
+ if(e.code===401)return 'The session or code is no longer valid. Please sign in again.';
+ if(e.code===403)return 'The security check or request was not authorized. Please check and try again.';
+ if(e.code===404)return 'This item is no longer available.';
+ if(e.code===409)return 'This item changed or was already submitted. Refresh before trying again.';
+ if(e.code===429)return 'Too many attempts. Please wait before trying again.';
+ return 'We could not confirm the request. Your details are still here; try again later.';
+}
+function clearSession(message='You are signed out.'){
+ generation++; token=null;expires=null;clearTimeout(expiryTimer);expiryTimer=null;challengeId=null;requests=[];applications=[];currentRequest=null;currentTask=null;currentApplication=null;
+ $('account').hidden=true;$('logout').hidden=true;$('market-nav').hidden=true;$('request-editor').hidden=true;$('auth').hidden=false;
+ $('auth-start').hidden=false;$('auth-verify').hidden=true;$('auth-start').reset();$('auth-verify').reset();$('request-form').reset();$('apply-form').reset();$('chat-form').reset();
+ for(const id of ['requests','app-list','tasks','messages','market-stats'])clear($(id));
+ for(const id of ['apply-dialog','chat-dialog'])if($(id).open)$(id).close();
+ $('account-identity').textContent='';for(const id of ['auth-start','auth-verify','request-form','apply-form','chat-form'])resetKey($(id));status($('auth-status'),message);banner('');
+ if(widgetId!==null)window.turnstile?.reset(widgetId);
+}
+function setupChecks(){
+ for(const node of document.querySelectorAll('[data-checks]')){
+  for(const [id,label] of (node.dataset.checks==='exchange'?exchanges:skills)){
+   const wrapper=element('label'),input=document.createElement('input');input.type='checkbox';input.name=node.dataset.checks;input.value=id;wrapper.append(input,document.createTextNode(label));node.append(wrapper);
+  }
+ }
+ for(const [id,label] of skills){const o=element('option',label);o.value=id;$('market-filter').elements.category.append(o);}
+}
+function showView(id){
+ for(const panel of ['my-requests','market','applications'])$(panel).hidden=panel!==id;
+ for(const tab of document.querySelectorAll('[data-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.view===id));
+ $('request-editor').hidden=true;
+ if(id==='my-requests')loadRequests();
+ if(id==='market')loadMarket();
+ if(id==='applications')loadApplications();
+}
+async function signIn(data){
+ if(typeof data.token!=='string'||data.token.length<20||typeof data.expiresAt!=='string'||!Number.isFinite(Date.parse(data.expiresAt))||Date.parse(data.expiresAt)<=Date.now())throw new ApiError(502);
+ token=data.token;expires=Date.parse(data.expiresAt);
+ expiryTimer=setTimeout(()=>clearSession('Your session expired. Please sign in again.'),Math.min(expires-Date.now(),2147480000));
+ try{const me=await api('/account/me',{privateRequest:true});
+ if(typeof me.data.email!=='string')throw new ApiError(502);setText('welcome','Welcome');setText('account-identity','Signed in as '+me.data.email);
+ $('auth').hidden=true;$('account').hidden=false;$('logout').hidden=false;$('market-nav').hidden=false;$('auth-start').reset();$('auth-verify').reset();banner('');showView('my-requests');if(entryRole){const chosen=entryRole;entryRole=null;openEditor(chosen);}
+ }catch(e){clearSession(errorMessage(e));throw e;}
+}
+function fillAuth(){
+ $('auth-start').addEventListener('submit',withBusy($('auth-start'),async()=>{
+  const form=$('auth-start'),challenge=widgetId===null?null:window.turnstile?.getResponse(widgetId);
+  if(!challenge){status($('auth-status'),'Complete the security check first.',true);return;}
+  const body={email:value(form,'email'),consent:form.elements.consent.checked,turnstileToken:challenge};
+  const idempotencyKey=retryKey(form,{email:body.email,consent:body.consent});
+  try{status($('auth-status'),'Requesting a code…');const r=await api('/auth/start',{method:'POST',body:{...body,idempotencyKey},authStart:true});
+   if(r.status!==202||r.data.status!=='code_requested'||typeof r.data.challengeId!=='string')throw new ApiError(502);
+   challengeId=r.data.challengeId;form.hidden=true;$('auth-verify').hidden=false;$('auth-verify').elements.code.focus();status($('auth-status'),'A code has been requested. Check your email inbox and spam folder.');
+  }catch(e){status($('auth-status'),errorMessage(e),true);if(widgetId!==null)window.turnstile?.reset(widgetId);}
+ }));
+ $('auth-verify').addEventListener('submit',withBusy($('auth-verify'),async()=>{
+  if(!challengeId||!/^\d{8}$/.test(value($('auth-verify'),'code'))){status($('auth-status'),'Enter the 8-digit code.',true);return;}
+  try{const r=await api('/auth/verify',{method:'POST',body:{challengeId,code:value($('auth-verify'),'code')}});
+   if(r.status!==200||r.data.status!=='authenticated')throw new ApiError(502);await signIn(r.data);
+  }catch(e){status($('auth-status'),errorMessage(e),true);}
+ }));
+ $('restart-auth').addEventListener('click',()=>{challengeId=null;$('auth-verify').reset();$('auth-start').hidden=false;$('auth-verify').hidden=true;resetKey($('auth-start'));if(widgetId!==null)window.turnstile?.reset(widgetId);status($('auth-status'),'');});
+ $('logout').addEventListener('click',withBusy($('logout'),async()=>{
+  try{const result=await api('/auth/logout',{method:'POST',privateRequest:true,body:{}});if(result.status!==204&&result.data.status!=='signed_out')throw new ApiError(502);clearSession();}
+  catch(e){clearSession('Signed out on this page. Server sign-out could not be confirmed; your session will expire.');}
+ }));
+ const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>{widgetId=window.turnstile.render($('auth-challenge'),{sitekey:config.turnstileSiteKey,action:'pilot_intake',theme:'light'});};s.onerror=()=>status($('auth-status'),'Security service is unavailable. Please try later.',true);document.head.append(s);
+}
+async function loadRequests(){
+ const g=generation;showEmpty($('requests'),'Loading your requests…');
+ try{const r=await api('/account/requests',{privateRequest:true});if(g!==generation)return;if(!Array.isArray(r.data.requests))throw new ApiError(502);requests=r.data.requests;renderRequests();}
+ catch(e){if(g===generation)showEmpty($('requests'),errorMessage(e));}
+}
+function renderRequests(){
+ const parent=$('requests');clear(parent);if(!requests.length){showEmpty(parent,'No requests yet. Create a business request or add your travel route above.');return;}
+ for(const item of requests){const d=item.details||{},card=element('article',null,'list-item');card.append(statusBadge(item.status),element('h3',d.role==='host'?(d.businessName||'Business request'):'Travel route · '+(d.city||'')),element('p',[d.city,d.country,dateText(d.dateFrom,d.dateTo)].filter(Boolean).join(' · '),'meta'),element('p',labelsText(d.role==='host'?d.categories:d.skills)));
+  if(d.details)card.append(element('p',d.details));
+  if(item.noticeStatus==='failed')card.append(element('p','Notification delivery is not confirmed. Your saved status is shown above.'));
+  const a=element('div',null,'actions');
+  if(['draft','submitted'].includes(item.status))addAction(a,'Edit',()=>openEditor(d.role,item));
+  if(['draft','submitted','in_review'].includes(item.status))addAction(a,'Withdraw',async()=>{if(!confirm('Withdraw this request? It will no longer be active.'))return;try{const result=await api('/account/requests/'+encodeURIComponent(item.requestId)+'/withdraw',{method:'POST',privateRequest:true,body:{expectedVersion:item.version}});if(result.data.requestId!==item.requestId||result.data.status!=='withdrawn')throw new ApiError(502);banner('Request withdrawn.');await loadRequests();}catch(e){banner(errorMessage(e),true);}});
+  card.append(a);parent.append(card);
+ }
+}
+function openEditor(role,item=null){
+ const form=$('request-form');form.reset();resetKey(form);currentRequest=item;form.elements.role.value=role;
+ for(const node of form.querySelectorAll('[data-host]'))node.hidden=role!=='host';
+ for(const node of form.querySelectorAll('[data-traveler]'))node.hidden=role!=='traveler';
+ form.elements.businessName.required=role==='host';form.elements.businessType.required=role==='host';
+ let d=item?.details||{};for(const k of ['displayName','country','city','businessName','businessType','officialWebsite','dateFrom','dateTo','details'])if(typeof d[k]==='string')form.elements.namedItem(k).value=d[k];
+ for(const k of ['categories','skills','exchange'])for(const e of form.querySelectorAll('[name="'+k+'"]'))e.checked=Array.isArray(d[k])&&d[k].includes(e.value);
+ form.elements.consent.checked=false;form.elements.publishConsent.checked=d.publishConsent===true;
+ form.querySelector('[data-submit=false]').hidden=!!item&&item.status!=='draft';
+ setText('editor-title',(item?'Edit ':'New ')+(role==='host'?'business request':'travel route'));
+ setText('editor-hint',item?.status==='submitted'?'Changes remain submitted for review.':'Save a draft or submit it for review.');
+ $('request-editor').hidden=false;status($('editor-status'),'');$('request-editor').scrollIntoView({block:'start'});form.elements.displayName.focus();
+}
+function formPayload(form,submit){
+ const role=value(form,'role'),body={role,displayName:value(form,'displayName'),country:value(form,'country'),city:value(form,'city'),categories:role==='host'?checked(form,'categories'):[],skills:role==='traveler'?checked(form,'skills'):[],exchange:checked(form,'exchange'),details:value(form,'details'),consent:form.elements.consent.checked,submit};
+ if(role==='host'){body.businessName=value(form,'businessName');body.businessType=value(form,'businessType');body.publishConsent=form.elements.publishConsent.checked;const website=value(form,'officialWebsite');if(website)body.officialWebsite=website;}
+ const from=value(form,'dateFrom'),to=value(form,'dateTo');if(from)body.dateFrom=from;if(to)body.dateTo=to;
+ return body;
+}
+function validate(body){
+ if(!(body.role==='host'?body.categories:body.skills).length)return 'Choose at least one category or skill.';
+ if(body.role==='host'&&!body.exchange.length)return 'Choose at least one form of compensation.';
+ if((body.dateFrom&&!body.dateTo)||(!body.dateFrom&&body.dateTo))return 'Enter both dates or leave both blank.';
+ if(body.dateFrom&&body.dateTo&&body.dateFrom>body.dateTo)return 'The end date cannot be before the start date.';
+ if(body.officialWebsite&&!/^https:\/\//i.test(body.officialWebsite))return 'The official website should start with https://.';
+ if(!body.consent)return 'Please confirm consent.';
+ return '';
+}
+function setupEditor(){
+ $('new-host').addEventListener('click',()=>openEditor('host'));$('new-traveler').addEventListener('click',()=>openEditor('traveler'));$('close-editor').addEventListener('click',()=>{$('request-editor').hidden=true;currentRequest=null;});
+ $('refresh-requests').addEventListener('click',()=>loadRequests());
+ $('request-form').addEventListener('submit',withBusy($('request-form'),async ev=>{
+  const form=$('request-form'),submit=ev.submitter?.dataset.submit==='true',body=formPayload(form,submit),issue=validate(body);if(issue){status($('editor-status'),issue,true);return;}
+  const item=currentRequest;if(item)body.expectedVersion=item.version;const idempotencyKey=retryKey(form,body);
+  try{const r=await api(item?'/account/requests/'+encodeURIComponent(item.requestId):'/account/requests',{method:item?'PATCH':'POST',privateRequest:true,body:{...body,idempotencyKey}});
+   if(typeof r.data.requestId!=='string'||typeof r.data.status!=='string')throw new ApiError(502);
+   status($('editor-status'),(r.data.status==='draft'?'Draft saved.':'Request saved for review.'));
+   banner((r.data.status==='draft'?'Draft saved.':'Request saved for review.')+(r.data.noticeStatus==='failed'?' Notification delivery not confirmed.':''));
+   resetKey(form);$('request-editor').hidden=true;currentRequest=null;await loadRequests();
+  }catch(e){status($('editor-status'),errorMessage(e),true);}
+ }));
+}
+async function loadMarket(){
+ const g=generation;showEmpty($('tasks'),'Looking for confirmed opportunities…');$('market-stats').hidden=true;
+ let query=new URLSearchParams();for(const n of ['country','city','category']){const v=value($('market-filter'),n);if(v)query.set(n,v);}
+ try{const r=await api('/marketplace/tasks'+(query.size?'?'+query:''));if(g!==generation)return;const tasks=Array.isArray(r.data.tasks)?r.data.tasks:null;if(!tasks)throw new ApiError(502);
+  const parent=$('tasks');clear(parent);if(!tasks.length)showEmpty(parent,'No confirmed opportunities match this search yet. You can save your route and check back later.');
+  for(const task of tasks){const card=element('article',null,'list-item');card.append(element('span',task.businessType||'Business','state'),element('h3',task.title||task.businessName||'Opportunity'),element('p',[task.businessName,task.city,task.country,dateText(task.dateFrom,task.dateTo)].filter(Boolean).join(' · '),'meta'),element('p',labelsText(task.categories)),element('p',labelsText(task.exchange)));if(task.description)card.append(element('p',task.description));const a=element('div',null,'actions');addAction(a,'Apply',()=>openApply(task),true);card.append(a);parent.append(card);}
+ }catch(e){if(g===generation)showEmpty($('tasks'),errorMessage(e));}
+ try{const r=await api('/marketplace/stats');if(g!==generation)return;const d=r.data;if(Object.keys(d).some(k=>typeof d[k]==='number'&&d[k]>0)){
+  const parent=$('market-stats');clear(parent);for(const [k,l] of [['publishedTasks','Published requests'],['applications','Applications'],['accepted','Accepted collaborations']])if(Number.isInteger(d[k])&&d[k]>=0){const n=element('div',null,'stat');n.append(element('strong',d[k]),element('small',l));parent.append(n);}parent.hidden=!parent.children.length;
+ }}catch{/* Never substitute unverified statistics. */}
+}
+function openApply(task){
+ currentTask=task;setText('apply-title',task.title||task.businessName||'Opportunity');const f=$('apply-form');f.reset();resetKey(f);clear(f.elements.travelRequestId);status(f.querySelector('[role=status]'),'');
+ const same=(a,b)=>String(a||'').trim().toLocaleLowerCase()===String(b||'').trim().toLocaleLowerCase();
+ const own=requests.filter(x=>{const d=x.details||{};return d.role==='traveler'&&['submitted','in_review','approved'].includes(x.status)&&same(d.city,task.city)&&same(d.country,task.country)&&Array.isArray(d.skills)&&d.skills.some(v=>(task.categories||[]).includes(v))&&(!d.dateFrom||!d.dateTo||!task.dateFrom||!task.dateTo||(d.dateFrom<=task.dateTo&&task.dateFrom<=d.dateTo));});
+ for(const r of own){const o=element('option',(r.details.city||'Travel route')+' · '+r.details.country);o.value=r.requestId;f.elements.travelRequestId.append(o);}
+ f.querySelector('button[type=submit]').disabled=!own.length;
+ if(!own.length)status(f.querySelector('[role=status]'),'Submit a matching travel route (city, country, dates and at least one relevant skill) before applying.');
+ $('apply-dialog').showModal();
+}
+function setupMarket(){
+ $('market-filter').addEventListener('submit',ev=>{ev.preventDefault();loadMarket();});
+ $('market-nav').addEventListener('click',ev=>{ev.preventDefault();showView('market');$('market').scrollIntoView({block:'start'});});
+ $('apply-form').addEventListener('submit',withBusy($('apply-form'),async()=>{
+ const form=$('apply-form'),body={travelRequestId:value(form,'travelRequestId'),message:value(form,'message')};if(!currentTask||!body.travelRequestId||!body.message)return;
+ try{const r=await api('/marketplace/tasks/'+encodeURIComponent(currentTask.taskId)+'/apply',{privateRequest:true,method:'POST',body:{...body,idempotencyKey:retryKey(form,body)}});if(!r.data.applicationId)throw new ApiError(502);
+ banner('Application submitted. Wait for the host to review it.'+(r.data.noticeStatus==='failed'?' A notification could not be confirmed.':''));resetKey(form);$('apply-dialog').close();showView('applications');
+ }catch(e){status(form.querySelector('[role=status]'),errorMessage(e),true);}
+ }));
+}
+async function loadApplications(){
+ const g=generation;showEmpty($('app-list'),'Loading applications…');try{const r=await api('/account/applications',{privateRequest:true});if(g!==generation)return;if(!Array.isArray(r.data.applications))throw new ApiError(502);applications=r.data.applications;renderApplications();}
+ catch(e){if(g===generation)showEmpty($('app-list'),errorMessage(e));}
+}
+function renderApplications(){
+ const parent=$('app-list');clear(parent);if(!applications.length){showEmpty(parent,'No applications yet. Explore confirmed opportunities or submit a request.');return;}
+ for(const app of applications){const card=element('article',null,'list-item');card.append(statusBadge(app.status),element('h3',app.taskTitle||'Application'),element('p',app.role==='host'?'Applicant: '+(app.travelerName||'Traveler'):'Your application','meta'),element('p',app.message||''));
+ const a=element('div',null,'actions');
+ if(app.status==='pending'&&app.role==='host'){addAction(a,'Accept',()=>decide(app,'accepted'),true);addAction(a,'Decline',()=>decide(app,'declined'));}
+ if(app.status==='pending'&&app.role==='traveler')addAction(a,'Withdraw',()=>decide(app,'withdrawn'));
+ if(['pending','accepted','declined','withdrawn'].includes(app.status))addAction(a,['declined','withdrawn'].includes(app.status)?'Read conversation':'Open chat',()=>openChat(app));card.append(a);parent.append(card);
+ }
+}
+async function decide(app,decision){
+ if(!confirm((decision==='accepted'?'Accept this application? This does not confirm a stay or transfer.':decision==='declined'?'Decline this application?':'Withdraw this application?')))return;
+ try{const result=await api('/account/applications/'+encodeURIComponent(app.applicationId)+'/decision',{method:'POST',privateRequest:true,body:{decision,expectedVersion:app.version}});if(result.data.applicationId!==app.applicationId||result.data.status!==decision)throw new ApiError(502);banner('Application updated.'+(result.data.noticeStatus==='failed'?' A notification could not be confirmed.':''));await loadApplications();}
+ catch(e){banner(errorMessage(e),true);}
+}
+async function loadMessages(){
+ const app=currentApplication,g=generation;if(!app)return;try{const r=await api('/account/applications/'+encodeURIComponent(app.applicationId)+'/messages?after=0',{privateRequest:true});if(g!==generation||currentApplication?.applicationId!==app.applicationId)return;const messages=r.data.messages;if(!Array.isArray(messages))throw new ApiError(502);
+ const parent=$('messages');clear(parent);if(!messages.length)showEmpty(parent,'No messages yet. Start a conversation about the task and terms.');
+ for(const m of messages){const row=element('article',null,'message');row.dataset.sender=m.from==='me'?'me':'other';row.append(element('small',(m.from==='me'?'You':'Other participant')+(m.createdAt?' · '+String(m.createdAt).slice(0,16).replace('T',' '):'')),element('p',m.text||''));parent.append(row);}parent.scrollTop=parent.scrollHeight;
+ }catch(e){status($('chat-form').querySelector('[role=status]'),errorMessage(e),true);}
+}
+function openChat(app){currentApplication=app;clear($('messages'));$('chat-form').reset();$('chat-form').hidden=!['pending','accepted'].includes(app.status);resetKey($('chat-form'));status($('chat-form').querySelector('[role=status]'),'');setText('chat-title',app.taskTitle||'Application');$('chat-dialog').showModal();loadMessages();}
+function setupChat(){
+ $('refresh-apps').addEventListener('click',()=>loadApplications());$('refresh-chat').addEventListener('click',()=>loadMessages());
+ $('chat-form').addEventListener('submit',withBusy($('chat-form'),async()=>{
+ const f=$('chat-form'),body={text:value(f,'text')};if(!currentApplication||!body.text||!['pending','accepted'].includes(currentApplication.status))return;
+ try{const result=await api('/account/applications/'+encodeURIComponent(currentApplication.applicationId)+'/messages',{method:'POST',privateRequest:true,body:{...body,idempotencyKey:retryKey(f,body)}});if(!Number.isInteger(result.data.seq)||result.data.from!=='me'||result.data.text!==body.text)throw new ApiError(502);resetKey(f);f.reset();status(f.querySelector('[role=status]'),'Message sent.');await loadMessages();}catch(e){status(f.querySelector('[role=status]'),errorMessage(e),true);}
+ }));
+}
+for(const b of document.querySelectorAll('.close-dialog'))b.addEventListener('click',()=>b.closest('dialog').close());
+if(enabled){$('unavailable').hidden=true;$('auth').hidden=false;setupChecks();fillAuth();setupEditor();setupMarket();setupChat();for(const tab of document.querySelectorAll('[data-view]'))tab.addEventListener('click',()=>showView(tab.dataset.view));}
+})();
