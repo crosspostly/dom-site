@@ -251,7 +251,7 @@ async function loadMessages(){
    if(messages.length<100)break;
   }
  }catch(e){if(g===generation&&epoch===chatEpoch&&$('chat-dialog').open)status($('chat-form').querySelector('[role=status]'),errorMessage(e),true);}
- finally{if(chatLoadEpoch===epoch)chatLoadEpoch=null;
+ finally{if(chatLoadEpoch===epoch)chatLoadEpoch=null;}
 }
 function openChat(app){
  stopChatPolling();chatEpoch++;chatCursor=0;currentApplication=app;clear($('messages'));$('chat-form').reset();$('chat-form').hidden=!['pending','accepted'].includes(app.status);resetKey($('chat-form'));status($('chat-form').querySelector('[role=status]'),'');setText('chat-title',app.taskTitle||'Application');$('chat-dialog').showModal();loadMessages();startChatPolling();
