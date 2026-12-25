@@ -9,6 +9,7 @@ const allowedBase=String(config.accountApiBase||'').replace(/\/$/,'');
 const fullEndpoint=(allowedBase==='https://clubika-pilot-accounts.sheepoff.workers.dev'||allowedBase===location.origin)?allowedBase+'/api/pilot':null;
 const enabled=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&fullEndpoint&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0;
 let token=null, expires=null, expiryTimer=null, challengeId=null, widgetId=null, requests=[], applications=[], currentRequest=null, currentTask=null, currentApplication=null, generation=0, notice=null;
+let chatTimer=null,chatLoadEpoch=null,chatCursor=0,chatEpoch=0;
 const pendingKeys=new WeakMap(), inFlight=new WeakSet();
 let entryRole=new URLSearchParams(location.search).get('role');if(!['host','traveler'].includes(entryRole))entryRole=null;
 function element(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;}
@@ -22,7 +23,7 @@ function setText(id,value){$(id).textContent=value==null?'':String(value);}
 function dateText(from,to){return from?(from+(to?' — '+to:'')):'Dates to agree';}
 function labelsText(values){return Array.isArray(values)?values.map(x=>labels[x]||'Other').join(' · '):'';}
 function statusBadge(s){const x=element('span',statusText[s]||'Status unavailable','state');x.dataset.status=s;return x;}
-function addAction(parent,name,handler,primary=false){const b=element('button',name,'button '+(primary?'primary':'secondary'));b.type='button';b.addEventListener('click',handler);parent.append(b);return b;}
+function addAction(parent,name,handler,primary=false){const b=element('button',name,'button '+(primary?'primary':'secondary'));b.type='button';b.addEventListener('click',withBusy(b,handler));parent.append(b);return b;}
 function retryKey(node,body){const s=JSON.stringify(body);let k=pendingKeys.get(node);if(k?.s!==s){k={s,id:crypto.randomUUID()};pendingKeys.set(node,k);}return k.id;}
 function resetKey(node){pendingKeys.delete(node);}
 function withBusy(node,handler){return async ev=>{if(ev?.preventDefault)ev.preventDefault();if(inFlight.has(node))return;inFlight.add(node);const buttons=node.matches('button')?[node]:[...node.querySelectorAll('button')];const previous=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{await handler(ev);}finally{buttons.forEach((b,i)=>b.disabled=previous[i]);inFlight.delete(node);}};}
@@ -49,7 +50,7 @@ function errorMessage(e){
  return 'We could not confirm the request. Your details are still here; try again later.';
 }
 function clearSession(message='You are signed out.'){
- generation++; token=null;expires=null;clearTimeout(expiryTimer);expiryTimer=null;challengeId=null;requests=[];applications=[];currentRequest=null;currentTask=null;currentApplication=null;
+ generation++; stopChatPolling(); chatEpoch++; chatCursor=0; token=null;expires=null;clearTimeout(expiryTimer);expiryTimer=null;challengeId=null;requests=[];applications=[];currentRequest=null;currentTask=null;currentApplication=null;
  $('account').hidden=true;$('logout').hidden=true;$('market-nav').hidden=true;$('request-editor').hidden=true;$('auth').hidden=false;
  $('auth-start').hidden=false;$('auth-verify').hidden=true;$('auth-start').reset();$('auth-verify').reset();$('request-form').reset();$('apply-form').reset();$('chat-form').reset();
  for(const id of ['requests','app-list','tasks','messages','market-stats'])clear($(id));
@@ -115,12 +116,27 @@ function renderRequests(){
  const parent=$('requests');clear(parent);if(!requests.length){showEmpty(parent,'No requests yet. Create a business request or add your travel route above.');return;}
  for(const item of requests){const d=item.details||{},card=element('article',null,'list-item');card.append(statusBadge(item.status),element('h3',d.role==='host'?(d.businessName||'Business request'):'Travel route · '+(d.city||'')),element('p',[d.city,d.country,dateText(d.dateFrom,d.dateTo)].filter(Boolean).join(' · '),'meta'),element('p',labelsText(d.role==='host'?d.categories:d.skills)));
   if(d.details)card.append(element('p',d.details));
+  const publicationLabels={published:'Published · accepting applications',closed:'Closed · existing applications remain',cancelled:'Cancelled',pending_review:'Pending publication review',inactive:'Not published'};
+  if(d.role==='host'&&Object.hasOwn(publicationLabels,item.publicationStatus))card.append(element('p',publicationLabels[item.publicationStatus],'meta'));
   if(item.noticeStatus==='failed')card.append(element('p','Notification delivery is not confirmed. Your saved status is shown above.'));
   const a=element('div',null,'actions');
   if(['draft','submitted'].includes(item.status))addAction(a,'Edit',()=>openEditor(d.role,item));
-  if(['draft','submitted','in_review'].includes(item.status))addAction(a,'Withdraw',async()=>{if(!confirm('Withdraw this request? It will no longer be active.'))return;try{const result=await api('/account/requests/'+encodeURIComponent(item.requestId)+'/withdraw',{method:'POST',privateRequest:true,body:{expectedVersion:item.version}});if(result.data.requestId!==item.requestId||result.data.status!=='withdrawn')throw new ApiError(502);banner('Request withdrawn.');await loadRequests();}catch(e){banner(errorMessage(e),true);}});
+  if(d.role==='host'&&item.canEditPublished===true)addAction(a,'Edit & resubmit',()=>openEditor(d.role,item));
+  if(d.role==='host'&&item.canClose===true)addAction(a,'Close to new applicants',()=>requestAction(item,'close'));
+  if(d.role==='host'&&item.canCancel===true)addAction(a,'Cancel task',()=>requestAction(item,'cancel'));
+  if(['draft','submitted','in_review','rejected'].includes(item.status))addAction(a,'Withdraw',()=>requestAction(item,'withdraw'));
   card.append(a);parent.append(card);
  }
+}
+async function requestAction(item,action){
+ const confirmations={withdraw:'Withdraw this request? It will no longer be active.',close:'Close this task to new applicants? Existing applications and conversations will remain.',cancel:'Cancel this task? No new applications will be accepted. Existing history remains available.'};
+ if(!confirm(confirmations[action]))return;
+ try{const result=await api('/account/requests/'+encodeURIComponent(item.requestId)+'/'+action,{method:'POST',privateRequest:true,body:{expectedVersion:item.version}});const d=result.data;
+ if(d.requestId!==item.requestId||!Number.isInteger(d.version)||d.version<=item.version)throw new ApiError(502);
+ if(action==='close'&&d.publicationStatus!=='closed')throw new ApiError(502);
+ if((action==='cancel'||action==='withdraw')&&d.status!=='withdrawn')throw new ApiError(502);
+ banner(action==='close'?'Task closed to new applicants.':action==='cancel'?'Task cancelled.':'Request withdrawn.');await loadRequests();
+ }catch(e){banner(errorMessage(e),true);}
 }
 function openEditor(role,item=null){
  const form=$('request-form');form.reset();resetKey(form);currentRequest=item;form.elements.role.value=role;
@@ -132,7 +148,7 @@ function openEditor(role,item=null){
  form.elements.consent.checked=false;form.elements.publishConsent.checked=d.publishConsent===true;
  form.querySelector('[data-submit=false]').hidden=!!item&&item.status!=='draft';
  setText('editor-title',(item?'Edit ':'New ')+(role==='host'?'business request':'travel route'));
- setText('editor-hint',item?.status==='submitted'?'Changes remain submitted for review.':'Save a draft or submit it for review.');
+ setText('editor-hint',item?.canEditPublished===true?'Editing this task removes it from the public list until it is reviewed again.':item?.status==='submitted'?'Changes remain submitted for review.':'Save a draft or submit it for review.');
  $('request-editor').hidden=false;status($('editor-status'),'');$('request-editor').scrollIntoView({block:'start'});form.elements.displayName.focus();
 }
 function formPayload(form,submit){
@@ -212,14 +228,37 @@ async function decide(app,decision){
  try{const result=await api('/account/applications/'+encodeURIComponent(app.applicationId)+'/decision',{method:'POST',privateRequest:true,body:{decision,expectedVersion:app.version}});if(result.data.applicationId!==app.applicationId||result.data.status!==decision)throw new ApiError(502);banner('Application updated.'+(result.data.noticeStatus==='failed'?' A notification could not be confirmed.':''));await loadApplications();}
  catch(e){banner(errorMessage(e),true);}
 }
-async function loadMessages(){
- const app=currentApplication,g=generation;if(!app)return;try{const r=await api('/account/applications/'+encodeURIComponent(app.applicationId)+'/messages?after=0',{privateRequest:true});if(g!==generation||currentApplication?.applicationId!==app.applicationId)return;const messages=r.data.messages;if(!Array.isArray(messages))throw new ApiError(502);
- const parent=$('messages');clear(parent);if(!messages.length)showEmpty(parent,'No messages yet. Start a conversation about the task and terms.');
- for(const m of messages){const row=element('article',null,'message');row.dataset.sender=m.from==='me'?'me':'other';row.append(element('small',(m.from==='me'?'You':'Other participant')+(m.createdAt?' · '+String(m.createdAt).slice(0,16).replace('T',' '):'')),element('p',m.text||''));parent.append(row);}parent.scrollTop=parent.scrollHeight;
- }catch(e){status($('chat-form').querySelector('[role=status]'),errorMessage(e),true);}
+function stopChatPolling(){if(chatTimer!==null)clearInterval(chatTimer);chatTimer=null;}
+function startChatPolling(){
+ stopChatPolling();
+ if(!token||document.hidden||!$('chat-dialog').open||!['pending','accepted'].includes(currentApplication?.status))return;
+ chatTimer=setInterval(()=>{if(!document.hidden&&$('chat-dialog').open&&token)loadMessages();},20000);
 }
-function openChat(app){currentApplication=app;clear($('messages'));$('chat-form').reset();$('chat-form').hidden=!['pending','accepted'].includes(app.status);resetKey($('chat-form'));status($('chat-form').querySelector('[role=status]'),'');setText('chat-title',app.taskTitle||'Application');$('chat-dialog').showModal();loadMessages();}
+async function loadMessages(){
+ const app=currentApplication,g=generation,epoch=chatEpoch;if(!app||!token||chatLoadEpoch===epoch||!$('chat-dialog').open)return;
+ chatLoadEpoch=epoch;
+ try{
+  for(let page=0;page<5;page++){
+   const r=await api('/account/applications/'+encodeURIComponent(app.applicationId)+'/messages?after='+chatCursor,{privateRequest:true});
+   if(g!==generation||epoch!==chatEpoch||currentApplication?.applicationId!==app.applicationId||!$('chat-dialog').open)return;
+   const messages=r.data.messages;if(!Array.isArray(messages))throw new ApiError(502);
+   const parent=$('messages'), nearEnd=parent.scrollHeight-parent.scrollTop-parent.clientHeight<60;
+   if(messages.length){
+    parent.querySelector('.empty-state')?.remove();
+    for(const m of messages){if(!Number.isSafeInteger(m.seq)||m.seq<=chatCursor)continue;const row=element('article',null,'message');row.dataset.sender=m.from==='me'?'me':'other';row.append(element('small',(m.from==='me'?'You':'Other participant')+(m.createdAt?' · '+String(m.createdAt).slice(0,16).replace('T',' '):'')),element('p',m.text||''));parent.append(row);chatCursor=m.seq;}
+    if(nearEnd)parent.scrollTop=parent.scrollHeight;
+   }else if(chatCursor===0&&!parent.children.length)showEmpty(parent,'No messages yet. Start a conversation about the task and terms.');
+   if(messages.length<100)break;
+  }
+ }catch(e){if(g===generation&&epoch===chatEpoch&&$('chat-dialog').open)status($('chat-form').querySelector('[role=status]'),errorMessage(e),true);}
+ finally{if(chatLoadEpoch===epoch)chatLoadEpoch=null;
+}
+function openChat(app){
+ stopChatPolling();chatEpoch++;chatCursor=0;currentApplication=app;clear($('messages'));$('chat-form').reset();$('chat-form').hidden=!['pending','accepted'].includes(app.status);resetKey($('chat-form'));status($('chat-form').querySelector('[role=status]'),'');setText('chat-title',app.taskTitle||'Application');$('chat-dialog').showModal();loadMessages();startChatPolling();
+}
 function setupChat(){
+ $('chat-dialog').addEventListener('close',()=>{stopChatPolling();chatEpoch++;chatCursor=0;currentApplication=null;});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopChatPolling();else if($('chat-dialog').open){loadMessages();startChatPolling();}});
  $('refresh-apps').addEventListener('click',()=>loadApplications());$('refresh-chat').addEventListener('click',()=>loadMessages());
  $('chat-form').addEventListener('submit',withBusy($('chat-form'),async()=>{
  const f=$('chat-form'),body={text:value(f,'text')};if(!currentApplication||!body.text||!['pending','accepted'].includes(currentApplication.status))return;
