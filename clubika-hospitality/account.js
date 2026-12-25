@@ -6,12 +6,19 @@ const exchanges=[['paid','Paid work'],['accommodation','Accommodation'],['meals'
 const labels=Object.fromEntries([...skills,...exchanges]);
 const statusText={draft:'Draft',submitted:'Submitted',in_review:'In review',approved:'Approved',rejected:'Rejected',withdrawn:'Withdrawn',pending:'Pending',accepted:'Accepted',declined:'Declined'};
 const allowedBase=String(config.accountApiBase||'').replace(/\/$/,'');
-const fullEndpoint=(allowedBase==='https://clubika-pilot-accounts.sheepoff.workers.dev'||allowedBase===location.origin)?allowedBase+'/api/pilot':null;
+  function accountBaseFor(origin, base) {
+    if (origin==='https://clubika.online' && base==='https://clubika-hospitality.sheepoff.workers.dev') return base+'/api/pilot';
+    if (origin==='https://hospitality-qa-20261225.clubika-hotels.pages.dev' && base==='https://clubika-pilot-accounts.sheepoff.workers.dev') return base+'/api/pilot';
+    try { const u=new URL(origin); if (['localhost','127.0.0.1','[::1]'].includes(u.hostname) && base===origin) return base+'/api/pilot'; } catch {}
+    return null;
+  }
+const fullEndpoint=accountBaseFor(location.origin,allowedBase);
 const enabled=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&fullEndpoint&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0;
 let token=null, expires=null, expiryTimer=null, challengeId=null, widgetId=null, requests=[], applications=[], currentRequest=null, currentTask=null, currentApplication=null, generation=0, notice=null;
 let chatTimer=null,chatLoadEpoch=null,chatCursor=0,chatEpoch=0;
 const pendingKeys=new WeakMap(), inFlight=new WeakSet();
 let entryRole=new URLSearchParams(location.search).get('role');if(!['host','traveler'].includes(entryRole))entryRole=null;
+let entryView=new URLSearchParams(location.search).get('view')==='market'?'market':'my-requests';
 function element(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;}
 function status(node,message,error=false){node.textContent=message;node.classList.toggle('error',error);}
 function banner(message,error=false){status($('global-status'),message,error);}
@@ -80,7 +87,7 @@ async function signIn(data){
  expiryTimer=setTimeout(()=>clearSession('Your session expired. Please sign in again.'),Math.min(expires-Date.now(),2147480000));
  try{const me=await api('/account/me',{privateRequest:true});
  if(typeof me.data.email!=='string')throw new ApiError(502);setText('welcome','Welcome');setText('account-identity','Signed in as '+me.data.email);
- $('auth').hidden=true;$('account').hidden=false;$('logout').hidden=false;$('market-nav').hidden=false;$('auth-start').reset();$('auth-verify').reset();banner('');showView('my-requests');if(entryRole){const chosen=entryRole;entryRole=null;openEditor(chosen);}
+ $('auth').hidden=true;$('account').hidden=false;$('logout').hidden=false;$('market-nav').hidden=false;$('auth-start').reset();$('auth-verify').reset();banner('');showView(entryRole?'my-requests':entryView);entryView='my-requests';if(entryRole){const chosen=entryRole;entryRole=null;openEditor(chosen);}
  }catch(e){clearSession(errorMessage(e));throw e;}
 }
 function fillAuth(){

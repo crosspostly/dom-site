@@ -6,7 +6,18 @@
   const forms = [...document.querySelectorAll('form[data-role]')];
   const serverEnabled = config.mode === 'server' && typeof config.endpoint === 'string' && config.endpoint === '/api/pilot/intake' && typeof config.turnstileSiteKey === 'string' && config.turnstileSiteKey.length > 0;
   const requests = new WeakMap();
-  if(config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin){for(const link of document.querySelectorAll('[data-account-role]'))link.href='/clubika-hospitality/account/?role='+encodeURIComponent(link.dataset.accountRole);}
+  function accountBaseFor(origin, base) {
+    if (origin==='https://clubika.online' && base==='https://clubika-hospitality.sheepoff.workers.dev') return base+'/api/pilot';
+    if (origin==='https://hospitality-qa-20261225.clubika-hotels.pages.dev' && base==='https://clubika-pilot-accounts.sheepoff.workers.dev') return base+'/api/pilot';
+    try { const u=new URL(origin); if (['localhost','127.0.0.1','[::1]'].includes(u.hostname) && base===origin) return base+'/api/pilot'; } catch {}
+    return null;
+  }
+  const accountReady=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&accountBaseFor(location.origin,String(config.accountApiBase||'').replace(/\/$/,''))!==null&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0;
+  if(accountReady){
+    for(const link of document.querySelectorAll('[data-account-role]'))link.href='/clubika-hospitality/account/?role='+encodeURIComponent(link.dataset.accountRole);
+    for(const node of document.querySelectorAll('[data-account-entry],[data-account-availability]'))node.hidden=false;
+    for(const node of document.querySelectorAll('[data-manual-copy],[data-manual-availability]'))node.hidden=true;
+  }
   const selected = (form, name) => [...form.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
   const value = (form, name) => form.elements.namedItem(name)?.value.trim() || '';
   const labelFor = (name) => Object.fromEntries([...skills,...exchange])[name] || name;
@@ -41,6 +52,7 @@
     return lines.join('\n');
   };
   for(const form of forms) {
+    if(accountReady){form.hidden=true;continue;}
     for(const group of form.querySelectorAll('[data-checks]')) {
       const name=group.dataset.checks; for(const [id,label] of (name==='exchange'?exchange:skills)) {
         const el=document.createElement('label'), input=document.createElement('input');input.type='checkbox';input.name=name;input.value=id;el.append(input,document.createTextNode(label));group.append(el);
@@ -75,7 +87,7 @@
     });
     form.querySelector('.copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(ev.currentTarget.dataset.message);setStatus(form,'Draft copied. Nothing has been sent yet.');}catch{setStatus(form,'Copying is unavailable. Open the email draft instead.',true);}});
   }
-  if(serverEnabled){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.onload=()=>{for(const node of document.querySelectorAll('[data-challenge]'))node.dataset.widget=window.turnstile.render(node,{sitekey:config.turnstileSiteKey,theme:'light'});};script.onerror=()=>{for(const form of forms)setStatus(form,'Security service unavailable. Please try later.',true);};document.head.append(script);}
+  if(serverEnabled&&!accountReady){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.onload=()=>{for(const node of document.querySelectorAll('[data-challenge]'))node.dataset.widget=window.turnstile.render(node,{sitekey:config.turnstileSiteKey,theme:'light'});};script.onerror=()=>{for(const form of forms)setStatus(form,'Security service unavailable. Please try later.',true);};document.head.append(script);}
   const slides=[...document.querySelectorAll('[data-slide]')], dots=[...document.querySelectorAll('[data-show]')], pause=document.querySelector('#pause');let index=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;
   const show=i=>{index=i;slides.forEach((el,j)=>el.hidden=i!==j);dots.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));};
   const schedule=()=>{clearInterval(timer);pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Resume rotation':'Pause rotation';if(!paused)timer=setInterval(()=>{if(!document.hidden&&!document.querySelector('.showcase').contains(document.activeElement)&&!document.querySelector('.showcase').matches(':hover'))show((index+1)%slides.length);},6500);};
