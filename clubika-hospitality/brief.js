@@ -1,7 +1,8 @@
 (() => {
   'use strict';
-  const skills = [['photography','Photography'],['ugc_content','UGC & content'],['social_media','Social media'],['website','Website'],['booking_schedule','Booking & schedules'],['automation','Automation'],['other','Other useful skill']];
-  const exchange = [['paid','Paid work'],['accommodation','Accommodation'],['meals','Meals']];
+  const t=window.ClubikaI18n?.t||((key)=>key);
+  const skills = [['photography',t('Photography')],['ugc_content',t('UGC & content')],['social_media',t('Social media')],['website',t('Website')],['booking_schedule',t('Booking & schedules')],['automation',t('Automation')],['other',t('Other useful skill')]];
+  const exchange = [['paid',t('Paid work')],['accommodation',t('Accommodation')],['meals',t('Meals')]];
   const config = window.CLUBIKA_PILOT_CONFIG || {};
   const forms = [...document.querySelectorAll('form[data-role]')];
   const serverEnabled = config.mode === 'server' && typeof config.endpoint === 'string' && config.endpoint === '/api/pilot/intake' && typeof config.turnstileSiteKey === 'string' && config.turnstileSiteKey.length > 0;
@@ -12,9 +13,12 @@
     try { const u=new URL(origin); if (['localhost','127.0.0.1','[::1]'].includes(u.hostname) && base===origin) return base+'/api/pilot'; } catch {}
     return null;
   }
-  const accountReady=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&accountBaseFor(location.origin,String(config.accountApiBase||'').replace(/\/$/,''))!==null&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0;
+  const securityMode=config.accountSecurity===undefined?'managed':config.accountSecurity;
+const emailOtp=securityMode==='email-otp';
+const securityConfigured=emailOtp||(securityMode==='managed'&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0);
+  const accountReady=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&accountBaseFor(location.origin,String(config.accountApiBase||'').replace(/\/$/,''))!==null&&securityConfigured;
   if(accountReady){
-    for(const link of document.querySelectorAll('[data-account-role]'))link.href='/clubika-hospitality/account/?role='+encodeURIComponent(link.dataset.accountRole);
+    for(const link of document.querySelectorAll('[data-account-role]'))link.href=(document.documentElement.lang==='ru'?'/clubika-hospitality/ru/account/?role=':'/clubika-hospitality/account/?role=')+encodeURIComponent(link.dataset.accountRole);
     for(const node of document.querySelectorAll('[data-account-entry],[data-account-availability]'))node.hidden=false;
     for(const node of document.querySelectorAll('[data-manual-copy],[data-manual-availability]'))node.hidden=true;
   }
@@ -31,13 +35,13 @@
     return data;
   };
   const validate = (data) => {
-    if(data.website) return 'Please leave the website check blank.';
-    if(!data.consent) return 'Please confirm that we can review your information.';
-    if((data.role==='host'?data.categories:data.skills).length===0) return 'Choose at least one '+(data.role==='host'?'type of help':'skill')+'.';
-    if(data.role==='host' && data.exchange.length===0) return 'Choose at least one way to agree the project terms.';
-    if(data.officialWebsite && !/^https:\/\//i.test(data.officialWebsite))return 'Use an official website address starting with https://, or leave it blank.';
-    if((data.dateFrom&&!data.dateTo)||(!data.dateFrom&&data.dateTo))return 'Enter both travel dates, or leave both blank.';
-    if(data.dateFrom&&data.dateTo&&data.dateFrom>data.dateTo)return 'The end date must not be before the start date.';
+    if(data.website) return t('Please leave the website check blank.');
+    if(!data.consent) return t('Please confirm that we can review your information.');
+    if((data.role==='host'?data.categories:data.skills).length===0) return t('Choose at least one ')+(data.role==='host'?t('type of help'):'skill')+'.';
+    if(data.role==='host' && data.exchange.length===0) return t('Choose at least one way to agree the project terms.');
+    if(data.officialWebsite && !/^https:\/\//i.test(data.officialWebsite))return t('Use an official website address starting with https://, or leave it blank.');
+    if((data.dateFrom&&!data.dateTo)||(!data.dateFrom&&data.dateTo))return t('Enter both travel dates, or leave both blank.');
+    if(data.dateFrom&&data.dateTo&&data.dateFrom>data.dateTo)return t('The end date must not be before the start date.');
     return '';
   };
   const draftText = data => {
@@ -46,7 +50,7 @@
     else lines.push('Skills: '+data.skills.map(labelFor).join(', '));
     if(data.officialWebsite)lines.push('Business website: '+data.officialWebsite);
     if(data.dateFrom)lines.push('Dates: '+data.dateFrom+' to '+data.dateTo);
-    if(data.exchange.length)lines.push('Preferred terms: '+data.exchange.map(labelFor).join(', '));
+    if(data.exchange.length)lines.push(t('Preferred terms: ')+data.exchange.map(labelFor).join(', '));
     if(data.details)lines.push('Details: '+data.details);
     lines.push('','I consent to Clubika reviewing the information and replying to me.','Thank you!');
     return lines.join('\n');
@@ -59,7 +63,7 @@
       }
     }
     form.hidden=false;
-    if(serverEnabled)form.querySelector('.submit').textContent=form.dataset.role==='host'?'Send my request ↗':'Send my interest ↗';
+    if(serverEnabled)form.querySelector('.submit').textContent=form.dataset.role==='host'?t('Send my request ↗'):t('Send my interest ↗');
     form.addEventListener('input',()=>{resetDraft(form);setStatus(form,'');});
     form.addEventListener('submit',async ev=>{
       ev.preventDefault(); const data=prepare(form), issue=validate(data);
@@ -68,28 +72,28 @@
       if(!serverEnabled){
         const body=draftText(data), subject=data.role==='host'?'Clubika business request':'Clubika traveler interest';
         const link=form.querySelector('.mail');link.href='mailto:ceo@clubika.online?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);link.hidden=false;form.querySelector('.copy').hidden=false;form.querySelector('.copy').dataset.message=body;
-        setStatus(form,'Your draft is ready. Nothing has been sent yet. Open your email app and send it when you are ready.');return;
+        setStatus(form,t('Your draft is ready. Nothing has been sent yet. Open your email app and send it when you are ready.'));return;
       }
       const challenge=window.turnstile?.getResponse(form.querySelector('[data-challenge]')?.dataset.widget);
-      if(!challenge){setStatus(form,'Complete the security check first.',true);return;}
+      if(!challenge){setStatus(form,t('Complete the security check first.'),true);return;}
       let current=requests.get(form);const signature=JSON.stringify(data);if(!current||current.signature!==signature){current={signature,id:crypto.randomUUID()};requests.set(form,current);}
-      const submit=form.querySelector('.submit');submit.disabled=true;setStatus(form,'Sending your request…');
+      const submit=form.querySelector('.submit');submit.disabled=true;setStatus(form,t('Sending your request…'));
       try{
         const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,turnstileToken:challenge,idempotencyKey:current.id}),credentials:'same-origin'});
         const result=await response.json().catch(()=>null);
-        if(response.status===202 && result?.status==='submitted' && /^[0-9a-f-]{36}$/i.test(result.receiptId||'')){setStatus(form,'Your request was received for review. Receipt: '+result.receiptId+'. We will review it and reply by email.');submit.disabled=true;return;}
-        if(response.status===400){setStatus(form,'Check the highlighted details and try again. '+Object.values(result?.fields||{}).filter(v=>typeof v==='string').join(' '),true);}
-        else if(response.status===429)setStatus(form,'Too many attempts. Please wait before trying again.',true);
-        else if(response.status===403)setStatus(form,'The security check expired. Please complete it again.',true);
-        else setStatus(form,'We could not confirm receipt. Please try again later; your details are still here.',true);
-      }catch{setStatus(form,'We could not confirm receipt. Please try again later; your details are still here.',true);}
-      finally{if(!form.querySelector('.form-status').textContent.startsWith('Your request was received')){submit.disabled=false;window.turnstile?.reset(form.querySelector('[data-challenge]')?.dataset.widget);}}
+        if(response.status===202 && result?.status==='submitted' && /^[0-9a-f-]{36}$/i.test(result.receiptId||'')){setStatus(form,t('Your request was received for review. Receipt: ')+result.receiptId+t('. We will review it and reply by email.'));submit.disabled=true;return;}
+        if(response.status===400){setStatus(form,t('Check the highlighted details and try again. ')+(document.documentElement.lang==='ru'?'':Object.values(result?.fields||{}).filter(v=>typeof v==='string').join(' ')),true);}
+        else if(response.status===429)setStatus(form,t('Too many attempts. Please wait before trying again.'),true);
+        else if(response.status===403)setStatus(form,t('The security check expired. Please complete it again.'),true);
+        else setStatus(form,t('We could not confirm receipt. Please try again later; your details are still here.'),true);
+      }catch{setStatus(form,t('We could not confirm receipt. Please try again later; your details are still here.'),true);}
+      finally{if(!form.querySelector('.form-status').textContent.startsWith(t('Your request was received for review. Receipt: '))){submit.disabled=false;window.turnstile?.reset(form.querySelector('[data-challenge]')?.dataset.widget);}}
     });
-    form.querySelector('.copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(ev.currentTarget.dataset.message);setStatus(form,'Draft copied. Nothing has been sent yet.');}catch{setStatus(form,'Copying is unavailable. Open the email draft instead.',true);}});
+    form.querySelector('.copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(ev.currentTarget.dataset.message);setStatus(form,t('Draft copied. Nothing has been sent yet.'));}catch{setStatus(form,t('Copying is unavailable. Open the email draft instead.'),true);}});
   }
-  if(serverEnabled&&!accountReady){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.onload=()=>{for(const node of document.querySelectorAll('[data-challenge]'))node.dataset.widget=window.turnstile.render(node,{sitekey:config.turnstileSiteKey,theme:'light'});};script.onerror=()=>{for(const form of forms)setStatus(form,'Security service unavailable. Please try later.',true);};document.head.append(script);}
+  if(serverEnabled&&!accountReady){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.onload=()=>{for(const node of document.querySelectorAll('[data-challenge]'))node.dataset.widget=window.turnstile.render(node,{sitekey:config.turnstileSiteKey,theme:'light'});};script.onerror=()=>{for(const form of forms)setStatus(form,t('Security service unavailable. Please try later.'),true);};document.head.append(script);}
   const slides=[...document.querySelectorAll('[data-slide]')], dots=[...document.querySelectorAll('[data-show]')], pause=document.querySelector('#pause');let index=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;
   const show=i=>{index=i;slides.forEach((el,j)=>el.hidden=i!==j);dots.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));};
-  const schedule=()=>{clearInterval(timer);pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Resume rotation':'Pause rotation';if(!paused)timer=setInterval(()=>{if(!document.hidden&&!document.querySelector('.showcase').contains(document.activeElement)&&!document.querySelector('.showcase').matches(':hover'))show((index+1)%slides.length);},6500);};
+  const schedule=()=>{clearInterval(timer);pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?t('Resume rotation'):t('Pause rotation');if(!paused)timer=setInterval(()=>{if(!document.hidden&&!document.querySelector('.showcase').contains(document.activeElement)&&!document.querySelector('.showcase').matches(':hover'))show((index+1)%slides.length);},6500);};
   dots.forEach((el,i)=>el.addEventListener('click',()=>{paused=true;show(i);schedule();}));pause.addEventListener('click',()=>{paused=!paused;schedule();});schedule();
 })();
