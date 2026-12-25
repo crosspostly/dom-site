@@ -14,7 +14,10 @@ const allowedBase=String(config.accountApiBase||'').replace(/\/$/,'');
     return null;
   }
 const fullEndpoint=accountBaseFor(location.origin,allowedBase);
-const enabled=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&fullEndpoint&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0;
+const securityMode=config.accountSecurity===undefined?'managed':config.accountSecurity;
+const emailOtp=securityMode==='email-otp';
+const securityConfigured=emailOtp||(securityMode==='managed'&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0);
+const enabled=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&fullEndpoint&&securityConfigured;
 let token=null, expires=null, expiryTimer=null, challengeId=null, widgetId=null, requests=[], applications=[], currentRequest=null, currentTask=null, currentApplication=null, generation=0, notice=null;
 let activeRole=null, matchingTask=null;
 let chatTimer=null,chatLoadEpoch=null,chatCursor=0,chatEpoch=0;
@@ -114,10 +117,10 @@ async function signIn(data){
 }
 function fillAuth(){
  $('auth-start').addEventListener('submit',withBusy($('auth-start'),async()=>{
-  const form=$('auth-start'),challenge=widgetId===null?null:window.turnstile?.getResponse(widgetId);
-  if(!challenge){status($('auth-status'),t('Complete the security check first.'),true);return;}
-  const body={email:value(form,'email'),consent:form.elements.consent.checked,turnstileToken:challenge};
-  const idempotencyKey=retryKey(form,{email:body.email,consent:body.consent});
+  const form=$('auth-start'),challenge=emailOtp?null:(widgetId===null?null:window.turnstile?.getResponse(widgetId));
+  if(!emailOtp&&!challenge){status($('auth-status'),t('Complete the security check first.'),true);return;}
+  const body={email:value(form,'email'),consent:form.elements.consent.checked,...(emailOtp?{website:value(form,'website')}:{turnstileToken:challenge})};
+  const idempotencyKey=retryKey(form,{email:body.email,consent:body.consent,...(emailOtp?{website:body.website}:{})});
   try{status($('auth-status'),t('Requesting a code…'));const r=await api('/auth/start',{method:'POST',body:{...body,idempotencyKey},authStart:true});
    if(r.status!==202||r.data.status!=='code_requested'||typeof r.data.challengeId!=='string')throw new ApiError(502);
    challengeId=r.data.challengeId;form.hidden=true;$('auth-verify').hidden=false;$('auth-verify').elements.code.focus();status($('auth-status'),t('A code has been requested. Check your email inbox and spam folder.'));
@@ -134,6 +137,8 @@ function fillAuth(){
   try{const result=await api('/auth/logout',{method:'POST',privateRequest:true,body:{}});if(result.status!==204&&result.data.status!=='signed_out')throw new ApiError(502);clearSession();}
   catch(e){clearSession(t('Signed out on this page. Server sign-out could not be confirmed; your session will expire.'));}
  }));
+ if(emailOtp){$('auth-challenge').hidden=true;return;}
+ $('auth-challenge').hidden=false;
  const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>{widgetId=window.turnstile.render($('auth-challenge'),{sitekey:config.turnstileSiteKey,action:'pilot_intake',theme:'light'});};s.onerror=()=>status($('auth-status'),t('Security service is unavailable. Please try later.'),true);document.head.append(s);
 }
 async function loadRequests(){

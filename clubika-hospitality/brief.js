@@ -13,7 +13,10 @@
     try { const u=new URL(origin); if (['localhost','127.0.0.1','[::1]'].includes(u.hostname) && base===origin) return base+'/api/pilot'; } catch {}
     return null;
   }
-  const accountReady=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&accountBaseFor(location.origin,String(config.accountApiBase||'').replace(/\/$/,''))!==null&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0;
+  const securityMode=config.accountSecurity===undefined?'managed':config.accountSecurity;
+const emailOtp=securityMode==='email-otp';
+const securityConfigured=emailOtp||(securityMode==='managed'&&typeof config.turnstileSiteKey==='string'&&config.turnstileSiteKey.length>0);
+  const accountReady=config.accountMode==='enabled'&&config.accountAllowedOrigin===location.origin&&accountBaseFor(location.origin,String(config.accountApiBase||'').replace(/\/$/,''))!==null&&securityConfigured;
   if(accountReady){
     for(const link of document.querySelectorAll('[data-account-role]'))link.href=(document.documentElement.lang==='ru'?'/clubika-hospitality/ru/account/?role=':'/clubika-hospitality/account/?role=')+encodeURIComponent(link.dataset.accountRole);
     for(const node of document.querySelectorAll('[data-account-entry],[data-account-availability]'))node.hidden=false;
