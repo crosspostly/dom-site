@@ -26,7 +26,7 @@ test('chat polling is scoped to open visible active conversation and stopped on 
 test('all deployed browser scripts parse',()=>{for(const name of ['clubika-hospitality/account.js','clubika-hospitality/brief.js','clubika-hospitality/config.js','clubika-hospitality/legacy-anchors.js'])assert.doesNotThrow(()=>new vm.Script(read(name),{filename:name}));});
 
 test('production and QA origin / backend pairing rejects cross-environment requests; localhost only same-origin',()=>{
- for(const [filename,end] of [['clubika-hospitality/account.js','\nconst fullEndpoint'],['clubika-hospitality/brief.js','\n  const accountReady']]){
+ for(const [filename,end] of [['clubika-hospitality/account.js','\nconst fullEndpoint'],['clubika-hospitality/brief.js','\n  const securityMode']]){
   const js=read(filename);const pair=js.slice(js.indexOf('function accountBaseFor'),js.indexOf(end));const f=vm.runInNewContext(pair+'\naccountBaseFor',{URL});
   const prod='https://clubika.online',prodApi='https://clubika-hospitality.sheepoff.workers.dev',qa='https://hospitality-qa-20261225.clubika-hotels.pages.dev',qaApi='https://clubika-pilot-accounts.sheepoff.workers.dev';
   assert.equal(f(prod,prodApi),prodApi+'/api/pilot');assert.equal(f(qa,qaApi),qaApi+'/api/pilot');assert.equal(f(prod,qaApi),null);assert.equal(f(qa,prodApi),null);assert.equal(f('https://bad.invalid',prodApi),null);assert.equal(f('https://clubika-hotels.pages.dev',qaApi),null);assert.equal(f('http://localhost:3000','http://localhost:3000'),'http://localhost:3000/api/pilot');assert.equal(f('http://localhost:3000',qaApi),null);assert.equal(f(prod,'https://example.invalid'),null);
@@ -37,7 +37,34 @@ test('account-enabled home switches both host/traveler cards and availability, n
  const entries=[node(),node(),node()],manual=[node(),node(),node()],forms=[{hidden:false},{hidden:false}],links=[node('host'),node('traveler')],pause=node();manual.forEach(x=>x.hidden=false);
  const selections={'form[data-role]':forms,'[data-account-role]':links,'[data-account-entry],[data-account-availability]':entries,'[data-manual-copy],[data-manual-availability]':manual,'[data-slide]':[node(),node(),node()],'[data-show]':[node(),node(),node()]};
  const window={CLUBIKA_PILOT_CONFIG:{mode:'email-draft',accountMode:'enabled',accountAllowedOrigin:'https://clubika.online',accountApiBase:'https://clubika-hospitality.sheepoff.workers.dev',turnstileSiteKey:'public-key'}};
- vm.runInNewContext(read('clubika-hospitality/brief.js'),{URL,window,location:{origin:'https://clubika.online'},document:{querySelectorAll:s=>selections[s]||[],querySelector:s=>s==='#pause'?pause:null},matchMedia:()=>({matches:true}),clearInterval:()=>{},setInterval:()=>{throw Error('unexpected rotation')},fetch:()=>{throw Error('unexpected request')}});
+ vm.runInNewContext(read('clubika-hospitality/brief.js'),{URL,window,location:{origin:'https://clubika.online'},document:{documentElement:{lang:'en'},querySelectorAll:s=>selections[s]||[],querySelector:s=>s==='#pause'?pause:null},matchMedia:()=>({matches:true}),clearInterval:()=>{},setInterval:()=>{throw Error('unexpected rotation')},fetch:()=>{throw Error('unexpected request')}});
  assert.ok(entries.every(x=>!x.hidden));assert.ok(manual.every(x=>x.hidden));assert.ok(forms.every(x=>x.hidden));assert.deepEqual(links.map(x=>x.href),['/clubika-hospitality/account/?role=host','/clubika-hospitality/account/?role=traveler']);
+});
+test('account-enabled RU home routes entries to the RU account namespace',()=>{
+ const node=(role)=>({hidden:true,dataset:{accountRole:role},href:'',addEventListener:()=>{},setAttribute:()=>{},textContent:''});
+ const links=[node('host'),node('traveler')],pause=node();
+ const window={CLUBIKA_PILOT_CONFIG:{mode:'email-draft',accountMode:'enabled',accountAllowedOrigin:'https://clubika.online',accountApiBase:'https://clubika-hospitality.sheepoff.workers.dev',turnstileSiteKey:'public-key'}};
+ vm.runInNewContext(read('clubika-hospitality/brief.js'),{URL,window,location:{origin:'https://clubika.online'},document:{documentElement:{lang:'ru'},querySelectorAll:s=>s==='[data-account-role]'?links:[],querySelector:s=>s==='#pause'?pause:null},matchMedia:()=>({matches:true}),clearInterval:()=>{},setInterval:()=>{throw Error('unexpected rotation')},fetch:()=>{throw Error('unexpected request')}});
+ assert.deepEqual(links.map(x=>x.href),['/clubika-hospitality/ru/account/?role=host','/clubika-hospitality/ru/account/?role=traveler']);
+});
+test('every runtime UI string in account and brief scripts has a Russian dictionary entry',()=>{
+ const i18n=read('clubika-hospitality/i18n.js');
+ const dict=new Set([...i18n.matchAll(/"([^"]*)":/g)].map(m=>m[1]));
+ assert.ok(dict.size>=150,'RU dictionary unexpectedly small: '+dict.size);
+ for(const name of ['clubika-hospitality/account.js','clubika-hospitality/brief.js']){
+  const used=[...new Set([...read(name).matchAll(/\bt\('([^']+)'\)/g)].map(m=>m[1]))];
+  assert.deepEqual(used.filter(k=>!dict.has(k)),[],name+' has untranslated UI strings');
+ }
+ for(const v of ['hotel','guesthouse','hostel','cafe','restaurant','tour_operator','wellness','other'])assert.ok(dict.has(v),'missing RU business type '+v);
+});
+test('frontend security mode is fail closed: OTP omits Turnstile entirely, managed demands a real site key',()=>{
+ const js=read('clubika-hospitality/account.js');
+ assert.match(js,/const securityMode=config\.accountSecurity===undefined\?'managed':config\.accountSecurity;/);
+ assert.match(js,/const emailOtp=securityMode==='email-otp';/);
+ assert.match(js,/const securityConfigured=emailOtp\|\|\(securityMode==='managed'&&typeof config\.turnstileSiteKey==='string'&&config\.turnstileSiteKey\.length>0\);/);
+ assert.match(js,/\.\.\.\(emailOtp\?\{website:value\(form,'website'\)\}:\{turnstileToken:challenge\}\)/);
+ assert.match(js,/if\(!emailOtp&&!challenge\)\{status\(\$\('auth-status'\),t\('Complete the security check first\.'\),true\);return;\}/);
+ assert.match(js,/if\(emailOtp\)\{\$\('auth-challenge'\)\.hidden=true;return;\}/);
+ assert.ok(js.indexOf("if(emailOtp){$('auth-challenge').hidden=true;return;}")<js.indexOf('challenges.cloudflare.com'),'OTP mode must return before any Turnstile script load');
 });
 test('root indexability prepared but guarded; accurate case wording and responsive CSS',()=>{assert.match(html,/rel="canonical" href="https:\/\/clubika\.online\/"/);assert.match(html,/property="og:image" content="https:\/\/clubika\.online\/clubika-hospitality\/ireen\.webp"/);assert.match(html,/noindex,nofollow/);assert.match(html,/Browse published opportunities in your account/);assert.doesNotMatch(html,/prototype|not the live studio booking system|demo/i);const css=read('clubika-hospitality/style.css');assert.match(css,/@media\(max-width:700px\)/);assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);assert.match(css,/\.account-entry>\.button\{width:100%/);});
