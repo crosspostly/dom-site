@@ -1,0 +1,7 @@
+# Russian marketplace locale — staging only
+
+English canonical at /; Russian marketplace at /clubika-hospitality/ru/, with account, privacy and terms subroutes. Old /ru/ studio intentionally untouched. Reciprocal EN/RU links and localized links preserve the chosen locale during navigation; the locale preference key contains only en/ru, never a session token or account data. Canonical EN stays default on direct root access. Session bearer stays memory-only; switching language while signed in asks before navigation and may require a new code.
+
+Static pages translated in full; shared account.js/brief.js call i18n.js for UI strings while API IDs, roles, status enums, routes, body and consent remain the same. User-generated text remains untouched. Server transactional mail and fallback email draft may remain in English; Russian validation summary does not expose untranslated server details. Translation of legal pages preserves current English obligations, intended scope and planned retention, not legal assurance. Owner review still required before production.
+
+Verification: JS parse, locale dictionary execution both languages, local preference, route/link assertions (including legal and account), unchanged role/consent/payload markers: 36 checks passed. No browser rendering or live account operation here; verify mobile 360/390/430 and desktop plus mock/live QA before enabling RU. No production deployment, main change or account creation. Existing EN release independent.

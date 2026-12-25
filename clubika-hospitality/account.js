@@ -1,10 +1,11 @@
 (() => {
 'use strict';
+const t=window.ClubikaI18n?.t||((key)=>key);
 const $=id=>document.getElementById(id), config=window.CLUBIKA_PILOT_CONFIG||{};
-const skills=[['photography','Photography'],['ugc_content','UGC & content'],['social_media','Social media'],['website','Website'],['booking_schedule','Booking & schedules'],['automation','Automation'],['other','Other skill']];
-const exchanges=[['paid','Paid work'],['accommodation','Accommodation'],['meals','Meals']];
+const skills=[['photography',t('Photography')],['ugc_content',t('UGC & content')],['social_media',t('Social media')],['website',t('Website')],['booking_schedule',t('Booking & schedules')],['automation',t('Automation')],['other',t('Other skill')]];
+const exchanges=[['paid',t('Paid work')],['accommodation',t('Accommodation')],['meals',t('Meals')]];
 const labels=Object.fromEntries([...skills,...exchanges]);
-const statusText={draft:'Draft',submitted:'Submitted',in_review:'In review',approved:'Approved',rejected:'Rejected',withdrawn:'Withdrawn',pending:'Pending',accepted:'Accepted',declined:'Declined'};
+const statusText={draft:t('Draft'),submitted:t('Submitted'),in_review:t('In review'),approved:t('Approved'),rejected:t('Rejected'),withdrawn:t('Withdrawn'),pending:t('Pending'),accepted:t('Accepted'),declined:t('Declined')};
 const allowedBase=String(config.accountApiBase||'').replace(/\/$/,'');
   function accountBaseFor(origin, base) {
     if (origin==='https://clubika.online' && base==='https://clubika-hospitality.sheepoff.workers.dev') return base+'/api/pilot';
@@ -28,9 +29,9 @@ function value(form,name){return form.elements.namedItem(name)?.value.trim()||''
 function checked(form,name){return [...form.querySelectorAll('input[name="'+name+'"]:checked')].map(e=>e.value);}
 function showEmpty(parent,text){clear(parent);parent.append(element('div',text,'empty-state'));}
 function setText(id,value){$(id).textContent=value==null?'':String(value);}
-function dateText(from,to){return from?(from+(to?' — '+to:'')):'Dates to agree';}
-function labelsText(values){return Array.isArray(values)?values.map(x=>labels[x]||'Other').join(' · '):'';}
-function statusBadge(s){const x=element('span',statusText[s]||'Status unavailable','state');x.dataset.status=s;return x;}
+function dateText(from,to){return from?(from+(to?' — '+to:'')):t('Dates to agree');}
+function labelsText(values){return Array.isArray(values)?values.map(x=>labels[x]||t('Other')).join(' · '):'';}
+function statusBadge(s){const x=element('span',statusText[s]||t('Status unavailable'),'state');x.dataset.status=s;return x;}
 function addAction(parent,name,handler,primary=false){const b=element('button',name,'button '+(primary?'primary':'secondary'));b.type='button';b.addEventListener('click',withBusy(b,handler));parent.append(b);return b;}
 function retryKey(node,body){const s=JSON.stringify(body);let k=pendingKeys.get(node);if(k?.s!==s){k={s,id:crypto.randomUUID()};pendingKeys.set(node,k);}return k.id;}
 function resetKey(node){pendingKeys.delete(node);}
@@ -42,22 +43,22 @@ async function api(path,{method='GET',body,privateRequest=false,authStart=false}
  const headers={'Accept':'application/json'};if(body!==undefined)headers['Content-Type']='application/json';if(privateRequest)headers.Authorization='Bearer '+token;
  let response;try{response=await fetch(fullEndpoint+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',cache:'no-store'});}catch{throw new ApiError(0);}
  let data=null;try{data=await response.json();}catch{}
- if(response.status===401&&privateRequest){clearSession('Your session expired. Please sign in again.');throw new ApiError(401);}
+ if(response.status===401&&privateRequest){clearSession(t('Your session expired. Please sign in again.'));throw new ApiError(401);}
  if(!response.ok)throw new ApiError(response.status,data);
  if(response.status===204&&path==='/auth/logout')return {data:{},status:204};
  if(!data||typeof data!=='object')throw new ApiError(502);
  return {data,status:response.status};
 }
 function errorMessage(e){
- if(e.code===400)return 'Please check your details and try again.'+(e.payload?.fields&&typeof e.payload.fields==='object'?' '+Object.values(e.payload.fields).filter(x=>typeof x==='string').slice(0,4).join(' '):'');
- if(e.code===401)return 'The session or code is no longer valid. Please sign in again.';
- if(e.code===403)return 'The security check or request was not authorized. Please check and try again.';
- if(e.code===404)return 'This item is no longer available.';
- if(e.code===409)return 'This item changed or was already submitted. Refresh before trying again.';
- if(e.code===429)return 'Too many attempts. Please wait before trying again.';
- return 'We could not confirm the request. Your details are still here; try again later.';
+ if(e.code===400)return t('Please check your details and try again.')+(document.documentElement.lang!=='ru'&&e.payload?.fields&&typeof e.payload.fields==='object'?' '+Object.values(e.payload.fields).filter(x=>typeof x==='string').slice(0,4).join(' '):'');
+ if(e.code===401)return t('The session or code is no longer valid. Please sign in again.');
+ if(e.code===403)return t('The security check or request was not authorized. Please check and try again.');
+ if(e.code===404)return t('This item is no longer available.');
+ if(e.code===409)return t('This item changed or was already submitted. Refresh before trying again.');
+ if(e.code===429)return t('Too many attempts. Please wait before trying again.');
+ return t('We could not confirm the request. Your details are still here; try again later.');
 }
-function clearSession(message='You are signed out.'){
+function clearSession(message=t('You are signed out.')){
  generation++; activeRole=null;matchingTask=null;for(const b of document.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed','false');stopChatPolling(); chatEpoch++; chatCursor=0; token=null;expires=null;clearTimeout(expiryTimer);expiryTimer=null;challengeId=null;requests=[];applications=[];currentRequest=null;currentTask=null;currentApplication=null;
  $('account').hidden=true;$('logout').hidden=true;$('market-nav').hidden=true;$('request-editor').hidden=true;$('auth').hidden=false;
  $('auth-start').hidden=false;$('auth-verify').hidden=true;$('auth-start').reset();$('auth-verify').reset();$('request-form').reset();$('apply-form').reset();$('chat-form').reset();
@@ -76,18 +77,18 @@ function setupChecks(){
 }
 function selectRole(role,{view,openNew=false}={}){
  if(!['host','traveler'].includes(role)||activeRole===role)return;
- if(!$('request-editor').hidden&&activeRole!==role&&!confirm('Close the current editor without saving?'))return;
+ if(!$('request-editor').hidden&&activeRole!==role&&!confirm(t('Close the current editor without saving?')))return;
  activeRole=role;matchingTask=null;
  for(const button of document.querySelectorAll('[data-role]'))button.setAttribute('aria-pressed',String(button.dataset.role===role));
  $('role-tabs').hidden=false;$('new-host').hidden=role!=='host';$('new-traveler').hidden=role!=='traveler';$('market-nav').hidden=role!=='traveler';
  const host=role==='host';
- setText('welcome',host?'Manage your projects':'Your trips & opportunities');
- setText('requests-title',host?'My tasks':'My travel routes');
- setText('requests-hint',host?'Track the tasks you post and their publication status.':'Save where you are going and the skills you can offer.');
- setText('applications-title',host?'Incoming applications':'My applications');
- setText('applications-hint',host?'Review applicants, then discuss the project and exchange.':'Track your applications and agree details before making travel arrangements.');
- document.querySelector('[data-view="my-requests"]').textContent=host?'My tasks':'My routes';
- document.querySelector('[data-view="applications"]').textContent=host?'Incoming applications':'My applications';
+ setText('welcome',host?t('Manage your projects'):t('Your trips & opportunities'));
+ setText('requests-title',host?t('My tasks'):t('My travel routes'));
+ setText('requests-hint',host?t('Track the tasks you post and their publication status.'):t('Save where you are going and the skills you can offer.'));
+ setText('applications-title',host?t('Incoming applications'):t('My applications'));
+ setText('applications-hint',host?t('Review applicants, then discuss the project and exchange.'):t('Track your applications and agree details before making travel arrangements.'));
+ document.querySelector('[data-view="my-requests"]').textContent=host?t('My tasks'):t('My routes');
+ document.querySelector('[data-view="applications"]').textContent=host?t('Incoming applications'):t('My applications');
  document.querySelector('[data-view="market"]').hidden=host;
  showView(view||(host?'my-requests':'market'));
  if(openNew)openEditor(role);
@@ -105,25 +106,25 @@ function showView(id){
 async function signIn(data){
  if(typeof data.token!=='string'||data.token.length<20||typeof data.expiresAt!=='string'||!Number.isFinite(Date.parse(data.expiresAt))||Date.parse(data.expiresAt)<=Date.now())throw new ApiError(502);
  token=data.token;expires=Date.parse(data.expiresAt);
- expiryTimer=setTimeout(()=>clearSession('Your session expired. Please sign in again.'),Math.min(expires-Date.now(),2147480000));
+ expiryTimer=setTimeout(()=>clearSession(t('Your session expired. Please sign in again.')),Math.min(expires-Date.now(),2147480000));
  try{const me=await api('/account/me',{privateRequest:true});
- if(typeof me.data.email!=='string')throw new ApiError(502);setText('welcome','Welcome');setText('account-identity','Signed in as '+me.data.email);
- $('auth').hidden=true;$('account').hidden=false;$('logout').hidden=false;$('market-nav').hidden=false;$('auth-start').reset();$('auth-verify').reset();banner('');const chosen=entryRole;entryRole=null;const chosenView=entryView;entryView='my-requests';await loadRequests();if(!token)return;if(chosen){selectRole(chosen,{view:'my-requests',openNew:true});}else if(chosenView==='market'){selectRole('traveler',{view:'market'});}else{const roles=[...new Set(requests.map(x=>x.details?.role).filter(x=>['host','traveler'].includes(x)))];if(roles.length===1)selectRole(roles[0]);else{setText('welcome','Choose how you use Clubika');$('role-tabs').hidden=true;$('new-host').hidden=true;$('new-traveler').hidden=true;$('market-nav').hidden=true;for(const id of ['my-requests','market','applications'])$(id).hidden=true;}}
+ if(typeof me.data.email!=='string')throw new ApiError(502);setText('welcome',t('Welcome'));setText('account-identity',t('Signed in as ')+me.data.email);
+ $('auth').hidden=true;$('account').hidden=false;$('logout').hidden=false;$('market-nav').hidden=false;$('auth-start').reset();$('auth-verify').reset();banner('');const chosen=entryRole;entryRole=null;const chosenView=entryView;entryView='my-requests';await loadRequests();if(!token)return;if(chosen){selectRole(chosen,{view:'my-requests',openNew:true});}else if(chosenView==='market'){selectRole('traveler',{view:'market'});}else{const roles=[...new Set(requests.map(x=>x.details?.role).filter(x=>['host','traveler'].includes(x)))];if(roles.length===1)selectRole(roles[0]);else{setText('welcome',t('Choose how you use Clubika'));$('role-tabs').hidden=true;$('new-host').hidden=true;$('new-traveler').hidden=true;$('market-nav').hidden=true;for(const id of ['my-requests','market','applications'])$(id).hidden=true;}}
  }catch(e){clearSession(errorMessage(e));throw e;}
 }
 function fillAuth(){
  $('auth-start').addEventListener('submit',withBusy($('auth-start'),async()=>{
   const form=$('auth-start'),challenge=widgetId===null?null:window.turnstile?.getResponse(widgetId);
-  if(!challenge){status($('auth-status'),'Complete the security check first.',true);return;}
+  if(!challenge){status($('auth-status'),t('Complete the security check first.'),true);return;}
   const body={email:value(form,'email'),consent:form.elements.consent.checked,turnstileToken:challenge};
   const idempotencyKey=retryKey(form,{email:body.email,consent:body.consent});
-  try{status($('auth-status'),'Requesting a code…');const r=await api('/auth/start',{method:'POST',body:{...body,idempotencyKey},authStart:true});
+  try{status($('auth-status'),t('Requesting a code…'));const r=await api('/auth/start',{method:'POST',body:{...body,idempotencyKey},authStart:true});
    if(r.status!==202||r.data.status!=='code_requested'||typeof r.data.challengeId!=='string')throw new ApiError(502);
-   challengeId=r.data.challengeId;form.hidden=true;$('auth-verify').hidden=false;$('auth-verify').elements.code.focus();status($('auth-status'),'A code has been requested. Check your email inbox and spam folder.');
+   challengeId=r.data.challengeId;form.hidden=true;$('auth-verify').hidden=false;$('auth-verify').elements.code.focus();status($('auth-status'),t('A code has been requested. Check your email inbox and spam folder.'));
   }catch(e){status($('auth-status'),errorMessage(e),true);if(widgetId!==null)window.turnstile?.reset(widgetId);}
  }));
  $('auth-verify').addEventListener('submit',withBusy($('auth-verify'),async()=>{
-  if(!challengeId||!/^\d{8}$/.test(value($('auth-verify'),'code'))){status($('auth-status'),'Enter the 8-digit code.',true);return;}
+  if(!challengeId||!/^\d{8}$/.test(value($('auth-verify'),'code'))){status($('auth-status'),t('Enter the 8-digit code.'),true);return;}
   try{const r=await api('/auth/verify',{method:'POST',body:{challengeId,code:value($('auth-verify'),'code')}});
    if(r.status!==200||r.data.status!=='authenticated')throw new ApiError(502);await signIn(r.data);
   }catch(e){status($('auth-status'),errorMessage(e),true);}
@@ -131,39 +132,39 @@ function fillAuth(){
  $('restart-auth').addEventListener('click',()=>{challengeId=null;$('auth-verify').reset();$('auth-start').hidden=false;$('auth-verify').hidden=true;resetKey($('auth-start'));if(widgetId!==null)window.turnstile?.reset(widgetId);status($('auth-status'),'');});
  $('logout').addEventListener('click',withBusy($('logout'),async()=>{
   try{const result=await api('/auth/logout',{method:'POST',privateRequest:true,body:{}});if(result.status!==204&&result.data.status!=='signed_out')throw new ApiError(502);clearSession();}
-  catch(e){clearSession('Signed out on this page. Server sign-out could not be confirmed; your session will expire.');}
+  catch(e){clearSession(t('Signed out on this page. Server sign-out could not be confirmed; your session will expire.'));}
  }));
- const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>{widgetId=window.turnstile.render($('auth-challenge'),{sitekey:config.turnstileSiteKey,action:'pilot_intake',theme:'light'});};s.onerror=()=>status($('auth-status'),'Security service is unavailable. Please try later.',true);document.head.append(s);
+ const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>{widgetId=window.turnstile.render($('auth-challenge'),{sitekey:config.turnstileSiteKey,action:'pilot_intake',theme:'light'});};s.onerror=()=>status($('auth-status'),t('Security service is unavailable. Please try later.'),true);document.head.append(s);
 }
 async function loadRequests(){
- const g=generation;showEmpty($('requests'),'Loading your requests…');
+ const g=generation;showEmpty($('requests'),t('Loading your requests…'));
  try{const r=await api('/account/requests',{privateRequest:true});if(g!==generation)return;if(!Array.isArray(r.data.requests))throw new ApiError(502);requests=r.data.requests;renderRequests();}
  catch(e){if(g===generation)showEmpty($('requests'),errorMessage(e));}
 }
 function renderRequests(){
- const parent=$('requests');clear(parent);const own=requests.filter(x=>x.details?.role===activeRole);if(!own.length){showEmpty(parent,activeRole==='host'?'No tasks yet. Post your first task above.':'No travel routes yet. Add one above to apply for matching opportunities.');return;}
- for(const item of own){const d=item.details||{},card=element('article',null,'list-item');card.append(statusBadge(item.status),element('h3',d.role==='host'?(d.businessName||'Business request'):'Travel route · '+(d.city||'')),element('p',[d.city,d.country,dateText(d.dateFrom,d.dateTo)].filter(Boolean).join(' · '),'meta'),element('p',labelsText(d.role==='host'?d.categories:d.skills)));
+ const parent=$('requests');clear(parent);const own=requests.filter(x=>x.details?.role===activeRole);if(!own.length){showEmpty(parent,activeRole==='host'?t('No tasks yet. Post your first task above.'):t('No travel routes yet. Add one above to apply for matching opportunities.'));return;}
+ for(const item of own){const d=item.details||{},card=element('article',null,'list-item');card.append(statusBadge(item.status),element('h3',d.role==='host'?(d.businessName||t('Business request')):t('Travel route · ')+(d.city||'')),element('p',[d.city,d.country,dateText(d.dateFrom,d.dateTo)].filter(Boolean).join(' · '),'meta'),element('p',labelsText(d.role==='host'?d.categories:d.skills)));
   if(d.details)card.append(element('p',d.details));
-  const publicationLabels={published:'Published · accepting applications',closed:'Closed · existing applications remain',cancelled:'Cancelled',pending_review:'Pending publication review',inactive:'Not published'};
+  const publicationLabels={published:t('Published · accepting applications'),closed:t('Closed · existing applications remain'),cancelled:t('Cancelled'),pending_review:t('Pending publication review'),inactive:t('Not published')};
   if(d.role==='host'&&Object.hasOwn(publicationLabels,item.publicationStatus))card.append(element('p',publicationLabels[item.publicationStatus],'meta'));
-  if(item.noticeStatus==='failed')card.append(element('p','Notification delivery is not confirmed. Your saved status is shown above.'));
+  if(item.noticeStatus==='failed')card.append(element('p',t('Notification delivery is not confirmed. Your saved status is shown above.')));
   const a=element('div',null,'actions');
-  if(['draft','submitted'].includes(item.status))addAction(a,'Edit',()=>openEditor(d.role,item));
-  if(d.role==='host'&&item.canEditPublished===true)addAction(a,'Edit & resubmit',()=>openEditor(d.role,item));
-  if(d.role==='host'&&item.canClose===true)addAction(a,'Close to new applicants',()=>requestAction(item,'close'));
-  if(d.role==='host'&&item.canCancel===true)addAction(a,'Cancel task',()=>requestAction(item,'cancel'));
-  if(['draft','submitted','in_review','rejected'].includes(item.status))addAction(a,'Withdraw',()=>requestAction(item,'withdraw'));
+  if(['draft','submitted'].includes(item.status))addAction(a,t('Edit'),()=>openEditor(d.role,item));
+  if(d.role==='host'&&item.canEditPublished===true)addAction(a,t('Edit & resubmit'),()=>openEditor(d.role,item));
+  if(d.role==='host'&&item.canClose===true)addAction(a,t('Close to new applicants'),()=>requestAction(item,'close'));
+  if(d.role==='host'&&item.canCancel===true)addAction(a,t('Cancel task'),()=>requestAction(item,'cancel'));
+  if(['draft','submitted','in_review','rejected'].includes(item.status))addAction(a,t('Withdraw'),()=>requestAction(item,'withdraw'));
   card.append(a);parent.append(card);
  }
 }
 async function requestAction(item,action){
- const confirmations={withdraw:'Withdraw this request? It will no longer be active.',close:'Close this task to new applicants? Existing applications and conversations will remain.',cancel:'Cancel this task? No new applications will be accepted. Existing history remains available.'};
+ const confirmations={withdraw:t('Withdraw this request? It will no longer be active.'),close:t('Close this task to new applicants? Existing applications and conversations will remain.'),cancel:t('Cancel this task? No new applications will be accepted. Existing history remains available.')};
  if(!confirm(confirmations[action]))return;
  try{const result=await api('/account/requests/'+encodeURIComponent(item.requestId)+'/'+action,{method:'POST',privateRequest:true,body:{expectedVersion:item.version}});const d=result.data;
  if(d.requestId!==item.requestId||!Number.isInteger(d.version)||d.version<=item.version)throw new ApiError(502);
  if(action==='close'&&d.publicationStatus!=='closed')throw new ApiError(502);
  if((action==='cancel'||action==='withdraw')&&d.status!=='withdrawn')throw new ApiError(502);
- banner(action==='close'?'Task closed to new applicants.':action==='cancel'?'Task cancelled.':'Request withdrawn.');await loadRequests();
+ banner(action==='close'?t('Task closed to new applicants.'):action==='cancel'?t('Task cancelled.'):t('Request withdrawn.'));await loadRequests();
  }catch(e){banner(errorMessage(e),true);}
 }
 function openEditor(role,item=null,prefill=null){
@@ -175,8 +176,8 @@ function openEditor(role,item=null,prefill=null){
  for(const k of ['categories','skills','exchange'])for(const e of form.querySelectorAll('[name="'+k+'"]'))e.checked=Array.isArray(d[k])&&d[k].includes(e.value);
  form.elements.consent.checked=false;form.elements.publishConsent.checked=d.publishConsent===true;
  form.querySelector('[data-submit=false]').hidden=!!item&&item.status!=='draft';
- setText('editor-title',(item?'Edit ':'New ')+(role==='host'?'business request':'travel route'));
- setText('editor-hint',prefill?'Route suggested from this opportunity. Confirm your own dates and choose only skills you can deliver.':item?.canEditPublished===true?'Editing this task removes it from the public list until it is reviewed again.':item?.status==='submitted'?'Changes remain submitted for review.':'Save a draft or submit it for review.');
+ setText('editor-title',(item?t('Edit '):t('New '))+(role==='host'?t('business request'):t('travel route')));
+ setText('editor-hint',prefill?t('Route suggested from this opportunity. Confirm your own dates and choose only skills you can deliver.'):item?.canEditPublished===true?t('Editing this task removes it from the public list until it is reviewed again.'):item?.status==='submitted'?t('Changes remain submitted for review.'):t('Save a draft or submit it for review.'));
  $('request-editor').hidden=false;status($('editor-status'),'');$('request-editor').scrollIntoView({block:'start'});form.elements.displayName.focus();
 }
 function formPayload(form,submit){
@@ -186,12 +187,12 @@ function formPayload(form,submit){
  return body;
 }
 function validate(body){
- if(!(body.role==='host'?body.categories:body.skills).length)return 'Choose at least one category or skill.';
- if(body.role==='host'&&!body.exchange.length)return 'Choose at least one form of compensation.';
- if((body.dateFrom&&!body.dateTo)||(!body.dateFrom&&body.dateTo))return 'Enter both dates or leave both blank.';
- if(body.dateFrom&&body.dateTo&&body.dateFrom>body.dateTo)return 'The end date cannot be before the start date.';
- if(body.officialWebsite&&!/^https:\/\//i.test(body.officialWebsite))return 'The official website should start with https://.';
- if(!body.consent)return 'Please confirm consent.';
+ if(!(body.role==='host'?body.categories:body.skills).length)return t('Choose at least one category or skill.');
+ if(body.role==='host'&&!body.exchange.length)return t('Choose at least one form of compensation.');
+ if((body.dateFrom&&!body.dateTo)||(!body.dateFrom&&body.dateTo))return t('Enter both dates or leave both blank.');
+ if(body.dateFrom&&body.dateTo&&body.dateFrom>body.dateTo)return t('The end date cannot be before the start date.');
+ if(body.officialWebsite&&!/^https:\/\//i.test(body.officialWebsite))return t('The official website should start with https://.');
+ if(!body.consent)return t('Please confirm consent.');
  return '';
 }
 function setupEditor(){
@@ -202,61 +203,61 @@ function setupEditor(){
   const item=currentRequest;if(item)body.expectedVersion=item.version;const idempotencyKey=retryKey(form,body);
   try{const r=await api(item?'/account/requests/'+encodeURIComponent(item.requestId):'/account/requests',{method:item?'PATCH':'POST',privateRequest:true,body:{...body,idempotencyKey}});
    if(typeof r.data.requestId!=='string'||typeof r.data.status!=='string')throw new ApiError(502);
-   status($('editor-status'),(r.data.status==='draft'?'Draft saved.':'Request saved for review.'));
-   banner((r.data.status==='draft'?'Draft saved.':'Request saved for review.')+(r.data.noticeStatus==='failed'?' Notification delivery not confirmed.':''));
+   status($('editor-status'),(r.data.status==='draft'?t('Draft saved.'):t('Request saved for review.')));
+   banner((r.data.status==='draft'?t('Draft saved.'):t('Request saved for review.'))+(r.data.noticeStatus==='failed'?t(' Notification delivery not confirmed.'):''));
    resetKey(form);$('request-editor').hidden=true;currentRequest=null;await loadRequests();if(matchingTask&&r.data.status!=='draft'){const task=matchingTask;matchingTask=null;showView('market');openApply(task);}
   }catch(e){status($('editor-status'),errorMessage(e),true);}
  }));
 }
 async function loadMarket(){
- const g=generation;showEmpty($('tasks'),'Looking for confirmed opportunities…');$('market-stats').hidden=true;
+ const g=generation;showEmpty($('tasks'),t('Looking for confirmed opportunities…'));$('market-stats').hidden=true;
  let query=new URLSearchParams();for(const n of ['country','city','category']){const v=value($('market-filter'),n);if(v)query.set(n,v);}
  try{const r=await api('/marketplace/tasks'+(query.size?'?'+query:''),{privateRequest:true});if(g!==generation)return;const tasks=Array.isArray(r.data.tasks)?r.data.tasks:null;if(!tasks)throw new ApiError(502);
-  const parent=$('tasks');clear(parent);if(!tasks.length)showEmpty(parent,'No confirmed opportunities match this search yet. You can save your route and check back later.');
-  for(const task of tasks){const card=element('article',null,'list-item');card.append(element('span',task.businessType||'Business','state'),element('h3',task.title||task.businessName||'Opportunity'),element('p',[task.businessName,task.city,task.country,dateText(task.dateFrom,task.dateTo)].filter(Boolean).join(' · '),'meta'),element('p','Work: '+labelsText(task.categories)),element('p','In return: '+labelsText(task.exchange),'task-return'));if(task.description)card.append(element('p',task.description));const a=element('div',null,'actions');if(task.ownApplication?.applicationId&&statusText[task.ownApplication.status]){card.append(statusBadge(task.ownApplication.status));addAction(a,'View my application',()=>showView('applications'),true);}else addAction(a,'Apply',()=>openApply(task),true);card.append(a);parent.append(card);}
+  const parent=$('tasks');clear(parent);if(!tasks.length)showEmpty(parent,t('No confirmed opportunities match this search yet. You can save your route and check back later.'));
+  for(const task of tasks){const card=element('article',null,'list-item');card.append(element('span',t(task.businessType||'Business'),'state'),element('h3',task.title||task.businessName||t('Opportunity')),element('p',[task.businessName,task.city,task.country,dateText(task.dateFrom,task.dateTo)].filter(Boolean).join(' · '),'meta'),element('p',t('Work: ')+labelsText(task.categories)),element('p',t('In return: ')+labelsText(task.exchange),'task-return'));if(task.description)card.append(element('p',task.description));const a=element('div',null,'actions');if(task.ownApplication?.applicationId&&statusText[task.ownApplication.status]){card.append(statusBadge(task.ownApplication.status));addAction(a,t('View my application'),()=>showView('applications'),true);}else addAction(a,t('Apply'),()=>openApply(task),true);card.append(a);parent.append(card);}
  }catch(e){if(g===generation)showEmpty($('tasks'),errorMessage(e));}
  try{const r=await api('/marketplace/stats',{privateRequest:true});if(g!==generation)return;const d=r.data;if(Object.keys(d).some(k=>typeof d[k]==='number'&&d[k]>0)){
-  const parent=$('market-stats');clear(parent);for(const [k,l] of [['publishedTasks','Published requests'],['applications','Applications'],['accepted','Accepted collaborations']])if(Number.isInteger(d[k])&&d[k]>=0){const n=element('div',null,'stat');n.append(element('strong',d[k]),element('small',l));parent.append(n);}parent.hidden=!parent.children.length;
+  const parent=$('market-stats');clear(parent);for(const [k,l] of [['publishedTasks',t('Published requests')],['applications',t('Applications')],['accepted',t('Accepted collaborations')]])if(Number.isInteger(d[k])&&d[k]>=0){const n=element('div',null,'stat');n.append(element('strong',d[k]),element('small',l));parent.append(n);}parent.hidden=!parent.children.length;
  }}catch{/* Never substitute unverified statistics. */}
 }
 function openApply(task){
- currentTask=task;setText('apply-title',task.title||task.businessName||'Opportunity');const f=$('apply-form');f.reset();resetKey(f);clear(f.elements.travelRequestId);status(f.querySelector('[role=status]'),'');
+ currentTask=task;setText('apply-title',task.title||task.businessName||t('Opportunity'));const f=$('apply-form');f.reset();resetKey(f);clear(f.elements.travelRequestId);status(f.querySelector('[role=status]'),'');
  const same=(a,b)=>String(a||'').trim().toLocaleLowerCase()===String(b||'').trim().toLocaleLowerCase();
  const own=requests.filter(x=>{const d=x.details||{};return d.role==='traveler'&&['submitted','in_review','approved'].includes(x.status)&&same(d.city,task.city)&&same(d.country,task.country)&&Array.isArray(d.skills)&&d.skills.some(v=>(task.categories||[]).includes(v))&&(!d.dateFrom||!d.dateTo||!task.dateFrom||!task.dateTo||(d.dateFrom<=task.dateTo&&task.dateFrom<=d.dateTo));});
- for(const r of own){const o=element('option',[r.details.city||'Travel route',r.details.country,dateText(r.details.dateFrom,r.details.dateTo),labelsText(r.details.skills)].filter(Boolean).join(' · '));o.value=r.requestId;f.elements.travelRequestId.append(o);}
+ for(const r of own){const o=element('option',[r.details.city||t('Travel route'),r.details.country,dateText(r.details.dateFrom,r.details.dateTo),labelsText(r.details.skills)].filter(Boolean).join(' · '));o.value=r.requestId;f.elements.travelRequestId.append(o);}
  f.querySelector('button[type=submit]').disabled=!own.length;$('create-matching-route').hidden=!!own.length;
- if(!own.length)status(f.querySelector('[role=status]'),'Submit a matching travel route (city, country, dates and at least one relevant skill) before applying.');
+ if(!own.length)status(f.querySelector('[role=status]'),t('Submit a matching travel route (city, country, dates and at least one relevant skill) before applying.'));
  $('apply-dialog').showModal();
 }
 function setupMarket(){
- $('create-matching-route').addEventListener('click',()=>{if(!currentTask)return;const task=currentTask;matchingTask=task;$('apply-dialog').close();showView('my-requests');openEditor('traveler',null,{country:task.country,city:task.city,dateFrom:task.dateFrom||'',dateTo:task.dateTo||''});setText('editor-hint','Route suggested from this opportunity: '+labelsText(task.categories)+'. Confirm your own dates and choose only skills you can deliver.');});
+ $('create-matching-route').addEventListener('click',()=>{if(!currentTask)return;const task=currentTask;matchingTask=task;$('apply-dialog').close();showView('my-requests');openEditor('traveler',null,{country:task.country,city:task.city,dateFrom:task.dateFrom||'',dateTo:task.dateTo||''});setText('editor-hint',t('Route suggested from this opportunity: ')+labelsText(task.categories)+t('. Confirm your own dates and choose only skills you can deliver.'));});
  $('market-filter').addEventListener('submit',ev=>{ev.preventDefault();loadMarket();});
  $('market-nav').addEventListener('click',ev=>{ev.preventDefault();showView('market');$('market').scrollIntoView({block:'start'});});
  $('apply-form').addEventListener('submit',withBusy($('apply-form'),async()=>{
  const form=$('apply-form'),body={travelRequestId:value(form,'travelRequestId'),message:value(form,'message'),shareCandidate:form.elements.shareCandidate.checked};if(!currentTask||!body.travelRequestId||!body.message||!body.shareCandidate)return;
  try{const r=await api('/marketplace/tasks/'+encodeURIComponent(currentTask.taskId)+'/apply',{privateRequest:true,method:'POST',body:{...body,idempotencyKey:retryKey(form,body)}});if(!r.data.applicationId)throw new ApiError(502);
- banner('Application submitted. Wait for the host to review it.'+(r.data.noticeStatus==='failed'?' A notification could not be confirmed.':''));resetKey(form);$('apply-dialog').close();showView('applications');
+ banner(t('Application submitted. Wait for the host to review it.')+(r.data.noticeStatus==='failed'?t(' A notification could not be confirmed.'):''));resetKey(form);$('apply-dialog').close();showView('applications');
  }catch(e){status(form.querySelector('[role=status]'),errorMessage(e),true);}
  }));
 }
 async function loadApplications(){
- const g=generation;showEmpty($('app-list'),'Loading applications…');try{const r=await api('/account/applications',{privateRequest:true});if(g!==generation)return;if(!Array.isArray(r.data.applications))throw new ApiError(502);applications=r.data.applications;renderApplications();}
+ const g=generation;showEmpty($('app-list'),t('Loading applications…'));try{const r=await api('/account/applications',{privateRequest:true});if(g!==generation)return;if(!Array.isArray(r.data.applications))throw new ApiError(502);applications=r.data.applications;renderApplications();}
  catch(e){if(g===generation)showEmpty($('app-list'),errorMessage(e));}
 }
 function renderApplications(){
- const parent=$('app-list');clear(parent);const own=applications.filter(x=>x.role===activeRole);if(!own.length){showEmpty(parent,activeRole==='host'?'No incoming applications yet. Publish a task and check back.':'No applications yet. Find an opportunity and apply.');return;}
- for(const app of own){const card=element('article',null,'list-item');card.append(statusBadge(app.status),element('h3',app.taskTitle||'Application'),element('p',app.role==='host'?'Applicant: '+(app.travelerName||'Traveler'):'Your application','meta'),element('p',app.message||''));
- if(app.role==='host'&&app.candidate&&typeof app.candidate==='object'){const c=app.candidate,summary=element('div',null,'candidate-summary');summary.append(element('strong','Shared travel details'),element('p',[c.city,c.country,dateText(c.dateFrom,c.dateTo)].filter(Boolean).join(' · ')),element('p','Matching skills: '+(labelsText(c.skills)||'Not specified')),element('p','Preferred terms: '+(labelsText(c.exchange)||'To agree')));card.append(summary);}
- if(app.status==='accepted')card.append(element('p','Application accepted. Confirm the scope, terms and dates together before arranging your trip.','application-note'));
+ const parent=$('app-list');clear(parent);const own=applications.filter(x=>x.role===activeRole);if(!own.length){showEmpty(parent,activeRole==='host'?t('No incoming applications yet. Publish a task and check back.'):t('No applications yet. Find an opportunity and apply.'));return;}
+ for(const app of own){const card=element('article',null,'list-item');card.append(statusBadge(app.status),element('h3',app.taskTitle||t('Application')),element('p',app.role==='host'?t('Applicant: ')+(app.travelerName||t('Traveler')):t('Your application'),'meta'),element('p',app.message||''));
+ if(app.role==='host'&&app.candidate&&typeof app.candidate==='object'){const c=app.candidate,summary=element('div',null,'candidate-summary');summary.append(element('strong',t('Shared travel details')),element('p',[c.city,c.country,dateText(c.dateFrom,c.dateTo)].filter(Boolean).join(' · ')),element('p',t('Matching skills: ')+(labelsText(c.skills)||t('Not specified'))),element('p',t('Preferred terms: ')+(labelsText(c.exchange)||t('To agree'))));card.append(summary);}
+ if(app.status==='accepted')card.append(element('p',t('Application accepted. Confirm the scope, terms and dates together before arranging your trip.'),'application-note'));
  const a=element('div',null,'actions');
- if(app.status==='pending'&&app.role==='host'){addAction(a,'Accept',()=>decide(app,'accepted'),true);addAction(a,'Decline',()=>decide(app,'declined'));}
- if(app.status==='pending'&&app.role==='traveler')addAction(a,'Withdraw',()=>decide(app,'withdrawn'));
- if(['pending','accepted','declined','withdrawn'].includes(app.status))addAction(a,['declined','withdrawn'].includes(app.status)?'Read conversation':'Open chat',()=>openChat(app));card.append(a);parent.append(card);
+ if(app.status==='pending'&&app.role==='host'){addAction(a,t('Accept'),()=>decide(app,'accepted'),true);addAction(a,t('Decline'),()=>decide(app,'declined'));}
+ if(app.status==='pending'&&app.role==='traveler')addAction(a,t('Withdraw'),()=>decide(app,'withdrawn'));
+ if(['pending','accepted','declined','withdrawn'].includes(app.status))addAction(a,['declined','withdrawn'].includes(app.status)?t('Read conversation'):t('Open chat'),()=>openChat(app));card.append(a);parent.append(card);
  }
 }
 async function decide(app,decision){
- if(!confirm((decision==='accepted'?'Accept this application? This does not confirm a stay or transfer.':decision==='declined'?'Decline this application?':'Withdraw this application?')))return;
- try{const result=await api('/account/applications/'+encodeURIComponent(app.applicationId)+'/decision',{method:'POST',privateRequest:true,body:{decision,expectedVersion:app.version}});if(result.data.applicationId!==app.applicationId||result.data.status!==decision)throw new ApiError(502);banner('Application updated.'+(result.data.noticeStatus==='failed'?' A notification could not be confirmed.':''));await loadApplications();}
+ if(!confirm((decision==='accepted'?t('Accept this application? This does not confirm a stay or transfer.'):decision==='declined'?t('Decline this application?'):t('Withdraw this application?'))))return;
+ try{const result=await api('/account/applications/'+encodeURIComponent(app.applicationId)+'/decision',{method:'POST',privateRequest:true,body:{decision,expectedVersion:app.version}});if(result.data.applicationId!==app.applicationId||result.data.status!==decision)throw new ApiError(502);banner(t('Application updated.')+(result.data.noticeStatus==='failed'?t(' A notification could not be confirmed.'):''));await loadApplications();}
  catch(e){banner(errorMessage(e),true);}
 }
 function stopChatPolling(){if(chatTimer!==null)clearInterval(chatTimer);chatTimer=null;}
@@ -276,16 +277,16 @@ async function loadMessages(){
    const parent=$('messages'), nearEnd=parent.scrollHeight-parent.scrollTop-parent.clientHeight<60;
    if(messages.length){
     parent.querySelector('.empty-state')?.remove();
-    for(const m of messages){if(!Number.isSafeInteger(m.seq)||m.seq<=chatCursor)continue;const row=element('article',null,'message');row.dataset.sender=m.from==='me'?'me':'other';row.append(element('small',(m.from==='me'?'You':(app.role==='host'?(app.travelerName||'Traveler'):'Host'))+(m.createdAt?' · '+String(m.createdAt).slice(0,16).replace('T',' '):'')),element('p',m.text||''));parent.append(row);chatCursor=m.seq;}
+    for(const m of messages){if(!Number.isSafeInteger(m.seq)||m.seq<=chatCursor)continue;const row=element('article',null,'message');row.dataset.sender=m.from==='me'?'me':'other';row.append(element('small',(m.from==='me'?t('You'):(app.role==='host'?(app.travelerName||t('Traveler')):t('Host')))+(m.createdAt?' · '+String(m.createdAt).slice(0,16).replace('T',' '):'')),element('p',m.text||''));parent.append(row);chatCursor=m.seq;}
     if(nearEnd)parent.scrollTop=parent.scrollHeight;
-   }else if(chatCursor===0&&!parent.children.length)showEmpty(parent,'No messages yet. Start a conversation about the task and terms.');
+   }else if(chatCursor===0&&!parent.children.length)showEmpty(parent,t('No messages yet. Start a conversation about the task and terms.'));
    if(messages.length<100)break;
   }
  }catch(e){if(g===generation&&epoch===chatEpoch&&$('chat-dialog').open)status($('chat-form').querySelector('[role=status]'),errorMessage(e),true);}
  finally{if(chatLoadEpoch===epoch)chatLoadEpoch=null;}
 }
 function openChat(app){
- stopChatPolling();chatEpoch++;chatCursor=0;currentApplication=app;clear($('messages'));$('chat-form').reset();$('chat-form').hidden=!['pending','accepted'].includes(app.status);resetKey($('chat-form'));status($('chat-form').querySelector('[role=status]'),'');setText('chat-title',(app.taskTitle||'Application')+' · '+(app.role==='host'?(app.travelerName||'Traveler'):'Host'));$('chat-dialog').showModal();loadMessages();startChatPolling();
+ stopChatPolling();chatEpoch++;chatCursor=0;currentApplication=app;clear($('messages'));$('chat-form').reset();$('chat-form').hidden=!['pending','accepted'].includes(app.status);resetKey($('chat-form'));status($('chat-form').querySelector('[role=status]'),'');setText('chat-title',(app.taskTitle||t('Application'))+' · '+(app.role==='host'?(app.travelerName||t('Traveler')):t('Host')));$('chat-dialog').showModal();loadMessages();startChatPolling();
 }
 function setupChat(){
  $('chat-dialog').addEventListener('close',()=>{stopChatPolling();chatEpoch++;chatCursor=0;currentApplication=null;});
@@ -293,9 +294,10 @@ function setupChat(){
  $('refresh-apps').addEventListener('click',()=>loadApplications());$('refresh-chat').addEventListener('click',()=>loadMessages());
  $('chat-form').addEventListener('submit',withBusy($('chat-form'),async()=>{
  const f=$('chat-form'),body={text:value(f,'text')};if(!currentApplication||!body.text||!['pending','accepted'].includes(currentApplication.status))return;
- try{const result=await api('/account/applications/'+encodeURIComponent(currentApplication.applicationId)+'/messages',{method:'POST',privateRequest:true,body:{...body,idempotencyKey:retryKey(f,body)}});if(!Number.isInteger(result.data.seq)||result.data.from!=='me'||result.data.text!==body.text)throw new ApiError(502);resetKey(f);f.reset();status(f.querySelector('[role=status]'),'Message sent.');await loadMessages();}catch(e){status(f.querySelector('[role=status]'),errorMessage(e),true);}
+ try{const result=await api('/account/applications/'+encodeURIComponent(currentApplication.applicationId)+'/messages',{method:'POST',privateRequest:true,body:{...body,idempotencyKey:retryKey(f,body)}});if(!Number.isInteger(result.data.seq)||result.data.from!=='me'||result.data.text!==body.text)throw new ApiError(502);resetKey(f);f.reset();status(f.querySelector('[role=status]'),t('Message sent.'));await loadMessages();}catch(e){status(f.querySelector('[role=status]'),errorMessage(e),true);}
  }));
 }
+for(const link of document.querySelectorAll('.locale-switch'))link.addEventListener('click',ev=>{if(token&&!confirm(t('Changing language opens another page. Save changes first; you may need to sign in again.')))ev.preventDefault();});
 for(const b of document.querySelectorAll('.close-dialog'))b.addEventListener('click',()=>b.closest('dialog').close());
 if(enabled){$('unavailable').hidden=true;$('auth').hidden=false;setupChecks();fillAuth();setupEditor();setupMarket();setupChat();for(const b of document.querySelectorAll('[data-role]'))b.addEventListener('click',()=>selectRole(b.dataset.role));for(const tab of document.querySelectorAll('[data-view]'))tab.addEventListener('click',()=>showView(tab.dataset.view));}
 })();
