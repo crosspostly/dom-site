@@ -16,3 +16,6 @@
 
 /* Direct contact routes on the marketplace landing (EN/RU). */
 .hero-contact,.footer-contacts{display:flex;align-items:center;flex-wrap:wrap;gap:0 .85rem;min-width:0}.hero-contact{margin-top:.4rem;font-size:.83rem;color:var(--muted)}.hero-contact span{font-weight:650}.hero-contact a,.footer-contacts a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;text-underline-offset:3px}.hero-contact a{font-size:.83rem}.footer-contacts a:first-child{color:var(--amber-dark);font-weight:650}@media(max-width:700px){.hero-contact{gap:0 .65rem}.hero-contact>span{width:100%;margin-top:.25rem}.footer-contacts{width:100%;justify-content:flex-start;gap:0 1rem}}
+
+/* Keep the long Russian hero title inside its column at all widths. */
+html[lang=ru] .hero h1{font-size:clamp(1.65rem,4.4vw,3.8rem);overflow-wrap:anywhere;hyphens:auto}@media(max-width:700px){html[lang=ru] .hero h1{font-size:clamp(1.65rem,7.7vw,3.35rem)}}
