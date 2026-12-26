@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#faf8f5">
-<meta name="description" content="Booking systems for independent studios and venues. Pavel Shekhov builds guest-facing calendars, checkout integrations and clear staff workflows. Three selected projects.">
+<meta name="description" content="Booking systems for independent studios and venues. Pavel Shekhov builds guest-facing calendars, checkout integrations and clear staff workflows. Selected projects in booking, owner management, scheduling and secure reception.">
 <title>Booking &amp; scheduling systems · Pavel Shekhov</title>
 <link rel="canonical" href="https://clubika.online/portfolio/booking-systems/">
 <link rel="icon" href="/assets/favicon.svg">
@@ -36,7 +36,7 @@
 </section>
 <section id="projects" class="booking-projects" aria-labelledby="project-title">
 <p class="label eyebrow">Selected projects</p>
-<h2 id="project-title">Three working approaches</h2>
+<h2 id="project-title">Booking workflows, from first enquiry to reception</h2>
 <p class="section-intro">Each solves a different point in the booking journey. Original project screenshots and photographs are shown below; they are not interactive booking or payment forms.</p>
 
 <article class="booking-case">
@@ -71,17 +71,43 @@
 
 <article class="booking-case">
 <figure>
-<img src="/photography/assets/ireenkevin/01.webp" alt="IreenKevin guesthouse room with wooden furniture and balcony, photographed for the property's website" width="1440" height="1080" decoding="async" loading="eager">
-<figcaption>Original property photograph used in the guesthouse website and room gallery.</figcaption>
+<a class="booking-image-link" href="/portfolio/media/ireenkevin-owner-editor.jpg" aria-label="Open the owner editor image at full size"><img src="/portfolio/media/ireenkevin-owner-editor.jpg" alt="Owner website editor layout showing rooms, guest-page preview and room fields, with example content in Lao and English" width="1370" height="850" decoding="async" loading="eager"></a>
+<figcaption>Earlier owner editor layout, shown with example room content. Live publishing was verified separately.</figcaption>
 </figure>
 <div class="booking-case-body">
 <p class="label eyebrow">03 · Guesthouses</p>
-<h3>From a room page to the property booking engine</h3>
-<p>IreenKevin Guesthouse in Luang Prabang has room pages, photographs and a direct path to its connected NoBeds booking engine. A guest can compare rooms before continuing to availability instead of sending a general enquiry.</p>
-<dl><dt>Guest</dt><dd>Compare rooms and continue to the booking engine.</dd><dt>Owner</dt><dd>Manage the property website with a handover guide; the booking engine handles its own reservation flow.</dd></dl>
+<h3>A guesthouse website the owner can manage</h3>
+<p>IreenKevin Guesthouse in Luang Prabang combines a guest-facing room website and NoBeds booking path with a protected editor designed for a non-technical owner. Staff can edit supported room details and site rates, save changes privately and explicitly publish the approved content.</p>
+<dl><dt>Guest</dt><dd>Compare rooms and continue to the booking engine.</dd><dt>Owner</dt><dd>Edit room details and supported content, preview their changes and publish without GitHub or code. The booking engine handles its reservation flow.</dd></dl>
 <a class="booking-evidence" href="https://ireenkevin.com/rooms/">Visit the room pages <span aria-hidden="true">↗</span></a>
 <a class="booking-evidence" href="/portfolio/ireenkevin-guesthouse/">Read the original case (RU) <span aria-hidden="true">↗</span></a>
-<p class="booking-caveat">This case demonstrates the handoff to the booking engine, not paid-booking results or complete two-way channel synchronisation.</p>
+<p class="booking-caveat">Live room and supported service content publication were verified. No claim of full channel synchronisation or paid-booking results.</p>
+</div>
+</article>
+
+<article class="booking-case">
+<figure><a class="booking-image-link" href="/portfolio/media/yivv-live-schedule.jpg" aria-label="Open the timetable image at full size"><img src="/portfolio/media/yivv-live-schedule.jpg" alt="Yoga in Vang Vieng real weekly timetable with date columns, class categories, class details links and booking closed labels" width="1440" height="900" decoding="async" loading="eager"></a><figcaption>Actual public timetable, captured 26 December 2026. Past classes are visibly closed for booking.</figcaption></figure>
+<div class="booking-case-body">
+<p class="label eyebrow">04 · Studio scheduling</p><h3>One timetable, from a spreadsheet to native booking</h3>
+<p>Yoga in Vang Vieng publishes the planned weekly timetable from its Google Sheet with an explicit Update Schedule action. The mobile-friendly grid displays real classes, dates and details, including official service photos and descriptions where available.</p>
+<dl><dt>Studio</dt><dd>Maintain the source schedule, publish a week and generate print and social formats.</dd><dt>Guest</dt><dd>Filter or open a class, then continue to its selected date and time in SimplyBook. Past classes cannot be booked from the timetable.</dd></dl>
+<a class="booking-evidence" href="https://yivv-weekly-schedule.silvernaga-vangvieng.workers.dev/">View the live timetable <span aria-hidden="true">↗</span></a>
+<a class="booking-evidence" href="https://kickboxingvangvieng.simplybook.asia/v2/page/weekly-schedule/">View the native timetable <span aria-hidden="true">↗</span></a>
+<a class="booking-evidence" href="/portfolio/yoga-vang-vieng-automation/">Read the original case (RU) <span aria-hidden="true">↗</span></a>
+<p class="booking-caveat">SimplyBook remains responsible for final availability, authentication, reservations and payment.</p>
+</div>
+</article>
+
+<article class="booking-case">
+<figure class="booking-diagram" aria-label="Reception check-in workflow, not a screenshot">
+<div class="booking-diagram-inner"><p class="label eyebrow">Reception workflow</p><ol><li><span>01</span><div><strong>Booking confirmation</strong><small>Guest receives an occurrence-bound QR link</small></div></li><li><span>02</span><div><strong>Authorized staff scan</strong><small>Open the correct existing appointment</small></div></li><li><span>03</span><div><strong>Review and confirm arrival</strong><small>Verify the vendor record before one status update</small></div></li></ol></div><figcaption>Workflow of the portable reception system.</figcaption>
+</figure>
+<div class="booking-case-body">
+<p class="label eyebrow">05 · Reception systems</p><h3>QR check-in for an existing booking</h3>
+<p>A separate, deployable reception product designed to turn the guest’s booking confirmation into a protected arrival workflow. A staff member scans the QR, sees the existing reservation and explicitly confirms arrival. A separate permission enables walk-in booking.</p>
+<dl><dt>Checks</dt><dd>Named staff authorization, correct booking and occurrence, expiry, cancellation and duplicate protection.</dd><dt>Staff</dt><dd>Review the vendor record, confirm arrival once, or use the independent new-booking flow.</dd></dl>
+<a class="booking-evidence" href="/portfolio/qr-reception/">Explore the reception system <span aria-hidden="true">↗</span></a>
+<p class="booking-caveat">Implementation completed and independently tested; activation requires the operator’s scoped vendor permissions and confirmation-email integration.</p>
 </div>
 </article>
 </section>
