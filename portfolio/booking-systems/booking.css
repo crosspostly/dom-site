@@ -1,0 +1,36 @@
+/* Scoped booking systems portfolio; no changes to other pages. */
+.booking-main{padding-bottom:clamp(36px,7vw,90px)}
+.booking-hero{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);align-items:center;gap:clamp(24px,6vw,76px);padding-block:clamp(42px,7vw,90px)}
+.booking-hero h1,.booking-projects h2,.booking-scope h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.04em}
+.booking-hero h1{font-size:clamp(2.6rem,5.2vw,4.9rem);max-width:16ch}
+.booking-hero .lede{max-width:39ch}
+.booking-intro{margin-top:16px;max-width:52ch}
+.booking-cta{margin-top:26px;max-width:100%;min-height:48px;padding-inline:18px}
+.booking-journey{padding:clamp(18px,3vw,31px);border:1px solid var(--edge);border-radius:20px;background:linear-gradient(145deg,#f4eef8,#ebe2f1)}
+.booking-journey ol{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.booking-journey li{display:flex;align-items:flex-start;gap:13px;border-radius:12px;border:1px solid var(--edge);background:#fff;padding:15px;min-width:0}
+.journey-index{color:var(--purple);font-weight:800;flex:0 0 auto;font-size:.87rem}
+.booking-journey strong{display:block;line-height:1.3}
+.booking-journey p:not(.label){font-size:.94rem;margin-top:5px;line-height:1.48}
+.booking-projects{padding-block:14px 40px;scroll-margin-top:20px}
+.booking-projects .section-intro{max-width:70ch;margin-bottom:24px}
+.booking-case{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,4vw,53px);align-items:center;border:1px solid var(--edge);border-radius:19px;padding:clamp(16px,3.4vw,36px);margin-bottom:18px;background:#fffdfb}
+.booking-case:nth-of-type(2){background:#f4eff7}
+.booking-case figure{min-width:0;overflow:hidden;border:1px solid var(--edge);border-radius:13px;background:#fff}
+.booking-case img{display:block;max-height:390px;width:100%;height:auto;object-fit:contain;background:#f6f3f7}
+.booking-case figcaption{padding:10px 13px;color:var(--muted);font-size:.84rem;line-height:1.4}
+.booking-case-body{min-width:0}
+.booking-case h3{font:700 clamp(1.5rem,2.8vw,2.25rem)/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:9px 0 15px}
+.booking-case dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:18px 0;color:var(--muted);font-size:.92rem}
+.booking-case dt{font-weight:700;color:var(--ink)}
+.booking-case dd{margin:0}
+.booking-evidence{display:block;width:fit-content;max-width:100%;padding-block:8px;font-size:.93rem;line-height:1.35}
+.booking-caveat{margin-top:12px;font-size:.88rem}
+.booking-scope{padding:clamp(22px,4.6vw,48px);background:var(--lav);border-radius:18px}
+.booking-scope h2{font-size:clamp(1.9rem,4vw,3rem)}
+.booking-scope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.booking-scope-grid article{min-width:0}
+.booking-scope-grid h3{font-size:1.12rem;margin-bottom:8px}
+.booking-scope-grid p{font-size:.94rem}
+@media(max-width:850px){.booking-hero,.booking-case{grid-template-columns:minmax(0,1fr)}.booking-journey{max-width:650px}.booking-case figure{max-width:680px}.booking-case img{max-height:420px}.booking-case-body{max-width:70ch}.booking-scope-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.booking-hero{padding-top:32px;gap:26px}.booking-hero h1{font-size:clamp(2.25rem,10vw,3.1rem)}.booking-cta{width:100%;justify-content:center;text-align:center}.booking-case{gap:18px;padding:13px}.booking-case img{max-height:320px}.booking-case dl{gap:8px 10px}.booking-projects{padding-top:5px}.booking-journey{padding:14px}.booking-case figcaption{font-size:.8rem}.booking-scope{padding:20px}}

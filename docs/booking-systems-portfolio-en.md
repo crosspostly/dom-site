@@ -1,0 +1,7 @@
+# Booking systems portfolio (EN) — 26 December 2026
+New additive landing `/portfolio/booking-systems/`, based on existing public case materials. No previous page, photo, shared CSS, DNS, payment/auth provider or booking system modified.
+- PatiHouse: original public case `/portfolio/patihouse-booking/` and Freelance.ru 1699776. Screenshot `portfolio/media/pati.jpg` (Git blob cdb5840436d58e568f6cc6f2a97b0826ab545e54), historical availability, no visible customer PII. Manual payment verification.
+- Obnimasana payment: `/portfolio/obnimasana-payment/`, Freelance.ru 1700555, `portfolio/media/obnpay.jpg` (b0e66072bf5a03c564777d569bfe43cfbaf42e94), historical prices, no visible customer PII. Robokassa confirmed payment to FitBase, staff issues pass.
+- IreenKevin: `/portfolio/ireenkevin-guesthouse/`, live public room path `https://ireenkevin.com/rooms/`; `photography/assets/ireenkevin/01.webp` (3000bcf30c23f5508a9e4d0503fe192ef60dc28d), existing public guestroom photograph. Handoff to NoBeds only; no paid booking or complete OTA sync claim.
+- One email CTA using the existing portfolio's published `ceo@clubika.online`. Prefills subject/body without transmitting, no new form or tracking. Confirm delivered email separately if needed; no test message sent.
+- Existing scoped CSS and mobile breakpoints. Staging branch has noindex before release; main and deployment untouched until actual desktop/mobile and link validation. Remove noindex only on approved release. Existing GitHub Pages mechanism publishes main (repository README and CNAME). No new hosting project.
