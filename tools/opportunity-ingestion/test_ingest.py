@@ -39,7 +39,7 @@ class Test(unittest.TestCase):
         r=call(accept=True);self.assertEqual(r['handoff'][0]['contact']['sourceUrl'],URL)
         self.assertNotIn(URL,json.dumps(r['public']));self.assertNotIn('info@',json.dumps(r['public']));self.assertEqual(r['privateLinks']['a']['sourceKind'],'official');self.assertEqual(r['privateLinks']['a']['directContact']['email'],'info@example.invalid')
     def test_contact_allowlist(self):
-        r=call(body='Hosted stay photos personal@gmail.com');self.assertEqual(r['handoff'],[])
+        r=call(body='Hosted stay photos personal@example.invalid');self.assertEqual(r['handoff'],[])
     def test_duplicate_source(self):
         with self.assertRaises(ValueError):call(src=[source(),source()])
     def test_robots_rules(self):
