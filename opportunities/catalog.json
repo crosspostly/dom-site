@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "namkhan-creators",
+      "name": "The Namkhan",
+      "country": "LA",
+      "city": {
+        "en": "Luang Prabang",
+        "ru": "Луангпрабанг"
+      },
+      "kind": "hosted",
+      "url": "https://www.thenamkhan.com/influencers",
+      "benefit": {
+        "en": "Hosted stay usually negotiated; no dates or meals promised.",
+        "ru": "Проживание обычно согласуется индивидуально; даты и питание не обещаны."
+      },
+      "requirements": {
+        "en": "Photography, film, travel storytelling or wellness; portfolio and audience details.",
+        "ru": "Фото, видео, тревел-контент или wellness; портфолио и данные об аудитории."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "la-folie-creators",
+      "name": "La Folie Lodge",
+      "country": "LA",
+      "city": {
+        "en": "Don Daeng, Champasak",
+        "ru": "Дон-Дэнг, Тямпасак"
+      },
+      "kind": "hosted",
+      "url": "https://www.lafolie-laos.com/jobs-internships-teachers-influencers/",
+      "benefit": {
+        "en": "Complimentary stay may be offered depending on profile and reach; activities on site.",
+        "ru": "Бесплатное проживание возможно в зависимости от профиля и охватов; активности на месте."
+      },
+      "requirements": {
+        "en": "Photography, video or travel/wellness storytelling. Agree exact dates and usage.",
+        "ru": "Фото, видео, тревел- или wellness-контент. Согласовать даты и права."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "la-folie-yoga",
+      "name": "La Folie Lodge",
+      "country": "LA",
+      "city": {
+        "en": "Don Daeng, Champasak",
+        "ru": "Дон-Дэнг, Тямпасак"
+      },
+      "kind": "hosted",
+      "url": "https://www.lafolie-laos.com/jobs-internships-teachers-influencers/",
+      "benefit": {
+        "en": "Accommodation and meals for yoga teachers; possible commission on extra sessions.",
+        "ru": "Проживание и питание для преподавателей йоги; возможна комиссия за допзанятия."
+      },
+      "requirements": {
+        "en": "Teach yoga as agreed; qualifications, dates and applicable work permissions need confirmation.",
+        "ru": "Вести занятия йогой; квалификацию, сроки и право на работу подтвердить."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "mira-villas-creators",
+      "name": "Mira Villas",
+      "country": "TH",
+      "city": {
+        "en": "Koh Phangan",
+        "ru": "Пханган"
+      },
+      "kind": "hosted",
+      "url": "https://miravillaskp.com/collabs/",
+      "benefit": {
+        "en": "Usually 2–4 nights in a villa; two bedrooms, meals not stated. Larger campaigns may be paid.",
+        "ru": "Обычно 2–4 ночи на вилле; две спальни, питание не указано. Крупные кампании могут оплачиваться."
+      },
+      "requirements": {
+        "en": "Edited photographs / short film or agreed social content; rights and dates negotiated.",
+        "ru": "Обработанные фото, короткое видео или соцконтент; права и даты по согласованию."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "anurak-creators",
+      "name": "Anurak Lodge",
+      "country": "TH",
+      "city": {
+        "en": "Khao Sok",
+        "ru": "Као-Сок"
+      },
+      "kind": "hosted",
+      "url": "https://anuraklodge.com/creators/",
+      "benefit": {
+        "en": "Bungalow for creator + guest, breakfast and dinner, airport transfers; selected experiences.",
+        "ru": "Бунгало для автора и гостя, завтрак и ужин, трансфер из аэропорта; часть активностей."
+      },
+      "requirements": {
+        "en": "At least 2 feed posts, 5 stories and 2 short videos; share all assets and disclose hosted stay.",
+        "ru": "Минимум 2 поста, 5 сторис и 2 коротких ролика; передать материалы и раскрыть бартер."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "sono-creator-experience",
+      "name": "SONO Hotels & Resorts Asia",
+      "country": "TH",
+      "city": {
+        "en": "Multiple destinations",
+        "ru": "Разные города Азии"
+      },
+      "kind": "hosted",
+      "url": "https://www.sonohotelsresortsasia.com/sono-creator-experience-program",
+      "benefit": {
+        "en": "Selected creators may receive a stay with breakfast at participating properties.",
+        "ru": "Отобранным авторам возможна поездка с проживанием и завтраком в участвующих отелях."
+      },
+      "requirements": {
+        "en": "Storytelling and agreed content; application reviewed by the group.",
+        "ru": "Тревел-контент по согласованию; заявки рассматривает сеть отелей."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "sabrina-editorial",
+      "name": "Sabrina Homestay",
+      "country": "VN",
+      "city": {
+        "en": "Phu Quoc",
+        "ru": "Фукуок"
+      },
+      "kind": "hosted",
+      "url": "https://sabrina-homestay-phu-quoc.com/press-kit",
+      "benefit": {
+        "en": "Three nights for qualified editorial creators; no meals specified.",
+        "ru": "Три ночи для подходящих авторов; питание не указано."
+      },
+      "requirements": {
+        "en": "Editorial coverage; 5,000+ engaged followers or published credentials.",
+        "ru": "Редакционный материал; от 5 000 активных подписчиков или опубликованные работы."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "verso-media",
+      "name": "VERSO Hua Hin",
+      "country": "TH",
+      "city": {
+        "en": "Hua Hin",
+        "ru": "Хуахин"
+      },
+      "kind": "inquiry",
+      "url": "https://www.versohuahin.com/hotel-press-verso-resort/",
+      "benefit": {
+        "en": "Media or day-visit request; accommodation and benefits not guaranteed.",
+        "ru": "Запрос для медиа или дневного визита; проживание и льготы не гарантированы."
+      },
+      "requirements": {
+        "en": "Describe proposed images/posts and dates. Submit at least one week ahead.",
+        "ru": "Указать фото/публикации и даты; подать как минимум за неделю."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "space-pattaya-media",
+      "name": "Grande Centre Point Space Pattaya",
+      "country": "TH",
+      "city": {
+        "en": "Pattaya",
+        "ru": "Паттайя"
+      },
+      "kind": "inquiry",
+      "url": "https://spacepattaya.com/media-influencer-request/",
+      "benefit": {
+        "en": "Sponsor review; no accommodation or date promised.",
+        "ru": "Рассмотрение спонсорства; проживание и даты не обещаны."
+      },
+      "requirements": {
+        "en": "Submit 3–4 weeks ahead; 10–15 photos or video assets plus channel coverage.",
+        "ru": "За 3–4 недели; 10–15 фото или видеоматериалов и публикация в канале."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "voyage-pattaya-media",
+      "name": "Grande Centre Point Voyage Pattaya",
+      "country": "TH",
+      "city": {
+        "en": "Pattaya",
+        "ru": "Паттайя"
+      },
+      "kind": "inquiry",
+      "url": "https://voyagepattaya.com/media-influencer-request",
+      "benefit": {
+        "en": "Sponsor review; hotel confirms availability and terms.",
+        "ru": "Рассмотрение спонсорства; отель подтверждает условия и наличие."
+      },
+      "requirements": {
+        "en": "Submit 3–4 weeks ahead; 10–15 photos or video assets plus channel coverage.",
+        "ru": "За 3–4 недели; 10–15 фото или видеоматериалов и публикация в канале."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    },
+    {
+      "id": "novotel-sukhumvit-media",
+      "name": "Novotel Bangkok Sukhumvit 20",
+      "country": "TH",
+      "city": {
+        "en": "Bangkok",
+        "ru": "Бангкок"
+      },
+      "kind": "inquiry",
+      "url": "https://www.novotelbangkoksukhumvit20.com/media-influencer-request/",
+      "benefit": {
+        "en": "Media enquiry with requested stay dates; compensation unspecified.",
+        "ru": "Медиа-заявка с датами проживания; вознаграждение не указано."
+      },
+      "requirements": {
+        "en": "Provide channel details, dates and proposed reciprocal content.",
+        "ru": "Описать каналы, даты и предлагаемый контент."
+      },
+      "firstSeen": "2026-12-31",
+      "lastChecked": "2026-12-31",
+      "reviewBy": "2027-01-14",
+      "status": "open",
+      "expiresOn": null
+    }
+  ]
+}
