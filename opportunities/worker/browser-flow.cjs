@@ -29,7 +29,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.json':'applicat
      if(u.pathname.endsWith('/account/requests')){accountRequests++;return json({requests:[]});}
      if(u.pathname.endsWith('/auth/logout')){authenticated=false;return json({status:'signed_out'});}
     }
-    if(u.host===GATE){sourceCalls++;assert.ok(authenticated);assert.equal(req.headers().authorization,'Bearer '+TOKEN);return json({sourceUrl:SOURCE});}
+    if(u.host===GATE){sourceCalls++;assert.ok(authenticated);assert.equal(req.headers().authorization,'Bearer '+TOKEN);return json({sourceUrl:SOURCE,sourceKind:'official',directContact:{website:SOURCE}});}
     return route.abort();
    });
    const page=await context.newPage(), errors=[];

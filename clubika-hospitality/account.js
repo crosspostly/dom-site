@@ -30,14 +30,14 @@ const externalBase='https://clubika-opportunity-links.sheepoff.workers.dev';
 const externalRu=document.documentElement.lang==='ru';
 const extText=(en,ru)=>externalRu?ru:en;
 function clearExternal(){
- const panel=$('external-opportunity'),link=$('external-source'),retry=$('external-retry'),note=$('external-auth-note');
- if(panel)panel.hidden=true;if(link){link.hidden=true;link.removeAttribute('href');}if(retry)retry.hidden=true;if(note)note.hidden=!externalRequested;
+ const panel=$('external-opportunity'),link=$('external-source'),retry=$('external-retry'),note=$('external-auth-note'),original=$('external-original'),contacts=$('external-contacts');
+ if(panel)panel.hidden=true;if(link){link.hidden=true;link.removeAttribute('href');}if(original){original.hidden=true;original.removeAttribute('href');}if(contacts)contacts.replaceChildren();if(retry)retry.hidden=true;if(note)note.hidden=!externalRequested;
 }
 let externalLoadGeneration=null;
 async function loadExternal(){
  if(!externalRequested||!token||externalLoadGeneration===generation||!$('external-opportunity'))return;
- const panel=$('external-opportunity'),link=$('external-source'),retry=$('external-retry'),note=$('external-auth-note'),message=$('external-opportunity-status'),g=generation;
- externalLoadGeneration=g;panel.hidden=false;link.hidden=true;link.removeAttribute('href');retry.hidden=true;if(note)note.hidden=true;
+ const panel=$('external-opportunity'),link=$('external-source'),retry=$('external-retry'),note=$('external-auth-note'),message=$('external-opportunity-status'),original=$('external-original'),contacts=$('external-contacts'),g=generation;
+ externalLoadGeneration=g;panel.hidden=false;link.hidden=true;link.removeAttribute('href');original.hidden=true;original.removeAttribute('href');contacts.replaceChildren();retry.hidden=true;if(note)note.hidden=true;
  message.textContent=extText('Checking the original source…','Проверяем оригинал предложения…');
  try{
   if(location.origin!=='https://clubika.online')throw new Error('unsupported origin');
@@ -47,10 +47,22 @@ async function loadExternal(){
   if(response.status===404){message.textContent=extText('This source has closed or is due for rechecking.','Предложение закрыто или требует повторной проверки.');return;}
   if(!response.ok)throw new Error('source unavailable');
   const payload=await response.json();if(g!==generation||!token)return;
-  const source=new URL(payload.sourceUrl);
-  if(source.protocol!=='https:'||source.username||source.password)throw new Error('unsafe source');
-  link.href=source.href;link.hidden=false;
-  message.textContent=extText('This is an external invitation. Confirm the conditions and availability with the organizer.','Это внешнее предложение. Условия и доступность подтверждает организатор.');
+  function safeHttps(value){
+   const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw new Error('unsafe source');return u.href;
+  }
+  if(!['official','directory-discovery'].includes(payload.sourceKind))throw new Error('unknown source type');
+  const source=safeHttps(payload.sourceUrl),direct=payload.directContact||{},routes=[];
+  if(direct.website)routes.push([safeHttps(direct.website),extText('Open official website ↗','Открыть сайт организатора ↗')]);
+  if(direct.whatsapp){const wa=new URL(safeHttps(direct.whatsapp));if(wa.hostname!=='wa.me'||!/^\/[1-9][0-9]{7,14}$/.test(wa.pathname)||wa.search||wa.hash)throw new Error('unsafe contact');routes.push([wa.href,'WhatsApp ↗']);}
+  if(typeof direct.email==='string'&&/^[^@\s<>?&]+@[^@\s<>?&]+\.[a-z]{2,}$/i.test(direct.email))routes.push(['mailto:'+direct.email,extText('Email organizer','Написать на почту')]);
+  if(typeof direct.phone==='string'&&/^\+[1-9][0-9]{7,14}$/.test(direct.phone))routes.push(['tel:'+direct.phone,extText('Call organizer','Позвонить организатору')]);
+  if(!routes.length)throw new Error('missing verified direct contact');
+  [link.href,link.textContent]=routes[0];link.hidden=false;
+  for(const [href,label] of routes.slice(1)){const a=element('a',label,'button secondary');a.href=href;if(href.startsWith('https:'))a.target='_blank';a.rel='noopener noreferrer';contacts.append(a);}
+  if(!routes.some(([href])=>href===source)){original.href=source;original.textContent=payload.sourceKind==='directory-discovery'?extText('Discovery listing (optional) ↗','Исходная площадка (необязательно) ↗'):extText('Original terms ↗','Оригинальные условия ↗');original.hidden=false;}
+  message.textContent=payload.sourceKind==='directory-discovery'
+   ?extText('Contact the organizer directly to confirm terms. The discovery listing is optional; a paid membership is not required for this contact.','Условия уточняйте у организатора напрямую. Исходная площадка необязательна; для этого контакта платная подписка не нужна.')
+   :extText('This is an external invitation. Confirm the conditions and availability with the organizer.','Это внешнее предложение. Условия и доступность подтверждает организатор.');
  }catch{if(g===generation&&token){message.textContent=extText('The source could not be loaded. Please try again.','Не удалось открыть источник. Попробуйте ещё раз.');retry.hidden=false;}}
  finally{if(externalLoadGeneration===g)externalLoadGeneration=null;}
 }
