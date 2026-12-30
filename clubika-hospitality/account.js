@@ -24,6 +24,37 @@ let chatTimer=null,chatLoadEpoch=null,chatCursor=0,chatEpoch=0;
 const pendingKeys=new WeakMap(), inFlight=new WeakSet();
 let entryRole=new URLSearchParams(location.search).get('role');if(!['host','traveler'].includes(entryRole))entryRole=null;
 let entryView=new URLSearchParams(location.search).get('view')==='market'?'market':'my-requests';
+const externalId=new URLSearchParams(location.search).get('opportunity');
+const externalRequested=typeof externalId==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(externalId);
+const externalBase='https://clubika-opportunity-links.sheepoff.workers.dev';
+const externalRu=document.documentElement.lang==='ru';
+const extText=(en,ru)=>externalRu?ru:en;
+function clearExternal(){
+ const panel=$('external-opportunity'),link=$('external-source'),retry=$('external-retry'),note=$('external-auth-note');
+ if(panel)panel.hidden=true;if(link){link.hidden=true;link.removeAttribute('href');}if(retry)retry.hidden=true;if(note)note.hidden=!externalRequested;
+}
+let externalLoadGeneration=null;
+async function loadExternal(){
+ if(!externalRequested||!token||externalLoadGeneration===generation||!$('external-opportunity'))return;
+ const panel=$('external-opportunity'),link=$('external-source'),retry=$('external-retry'),note=$('external-auth-note'),message=$('external-opportunity-status'),g=generation;
+ externalLoadGeneration=g;panel.hidden=false;link.hidden=true;link.removeAttribute('href');retry.hidden=true;if(note)note.hidden=true;
+ message.textContent=extText('Checking the original source…','Проверяем оригинал предложения…');
+ try{
+  if(location.origin!=='https://clubika.online')throw new Error('unsupported origin');
+  const response=await fetch(externalBase+'/source/'+encodeURIComponent(externalId),{method:'GET',headers:{Accept:'application/json',Authorization:'Bearer '+token},credentials:'omit',cache:'no-store',redirect:'error'});
+  if(g!==generation||!token)return;
+  if(response.status===401){clearSession(t('Your session expired. Please sign in again.'));return;}
+  if(response.status===404){message.textContent=extText('This source has closed or is due for rechecking.','Предложение закрыто или требует повторной проверки.');return;}
+  if(!response.ok)throw new Error('source unavailable');
+  const payload=await response.json();if(g!==generation||!token)return;
+  const source=new URL(payload.sourceUrl);
+  if(source.protocol!=='https:'||source.username||source.password)throw new Error('unsafe source');
+  link.href=source.href;link.hidden=false;
+  message.textContent=extText('This is an external invitation. Confirm the conditions and availability with the organizer.','Это внешнее предложение. Условия и доступность подтверждает организатор.');
+ }catch{if(g===generation&&token){message.textContent=extText('The source could not be loaded. Please try again.','Не удалось открыть источник. Попробуйте ещё раз.');retry.hidden=false;}}
+ finally{if(externalLoadGeneration===g)externalLoadGeneration=null;}
+}
+
 function element(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;}
 function status(node,message,error=false){node.textContent=message;node.classList.toggle('error',error);}
 function banner(message,error=false){status($('global-status'),message,error);}
@@ -62,7 +93,7 @@ function errorMessage(e){
  return t('We could not confirm the request. Your details are still here; try again later.');
 }
 function clearSession(message=t('You are signed out.')){
- generation++; activeRole=null;matchingTask=null;for(const b of document.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed','false');stopChatPolling(); chatEpoch++; chatCursor=0; token=null;expires=null;clearTimeout(expiryTimer);expiryTimer=null;challengeId=null;requests=[];applications=[];currentRequest=null;currentTask=null;currentApplication=null;
+ generation++; clearExternal(); activeRole=null;matchingTask=null;for(const b of document.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed','false');stopChatPolling(); chatEpoch++; chatCursor=0; token=null;expires=null;clearTimeout(expiryTimer);expiryTimer=null;challengeId=null;requests=[];applications=[];currentRequest=null;currentTask=null;currentApplication=null;
  $('account').hidden=true;$('logout').hidden=true;$('market-nav').hidden=true;$('request-editor').hidden=true;$('auth').hidden=false;
  $('auth-start').hidden=false;$('auth-verify').hidden=true;$('auth-start').reset();$('auth-verify').reset();$('request-form').reset();$('apply-form').reset();$('chat-form').reset();
  for(const id of ['requests','app-list','tasks','messages','market-stats'])clear($(id));
@@ -112,7 +143,7 @@ async function signIn(data){
  expiryTimer=setTimeout(()=>clearSession(t('Your session expired. Please sign in again.')),Math.min(expires-Date.now(),2147480000));
  try{const me=await api('/account/me',{privateRequest:true});
  if(typeof me.data.email!=='string')throw new ApiError(502);setText('welcome',t('Welcome'));setText('account-identity',t('Signed in as ')+me.data.email);
- $('auth').hidden=true;$('account').hidden=false;$('logout').hidden=false;$('market-nav').hidden=false;$('auth-start').reset();$('auth-verify').reset();banner('');const chosen=entryRole;entryRole=null;const chosenView=entryView;entryView='my-requests';await loadRequests();if(!token)return;if(chosen){selectRole(chosen,{view:'my-requests',openNew:true});}else if(chosenView==='market'){selectRole('traveler',{view:'market'});}else{const roles=[...new Set(requests.map(x=>x.details?.role).filter(x=>['host','traveler'].includes(x)))];if(roles.length===1)selectRole(roles[0]);else{setText('welcome',t('Choose how you use Clubika'));$('role-tabs').hidden=true;$('new-host').hidden=true;$('new-traveler').hidden=true;$('market-nav').hidden=true;for(const id of ['my-requests','market','applications'])$(id).hidden=true;}}
+ $('auth').hidden=true;$('account').hidden=false;$('logout').hidden=false;$('market-nav').hidden=false;$('auth-start').reset();$('auth-verify').reset();banner('');if(externalRequested)void loadExternal();const chosen=entryRole;entryRole=null;const chosenView=entryView;entryView='my-requests';await loadRequests();if(!token)return;if(chosen){selectRole(chosen,{view:'my-requests',openNew:true});}else if(chosenView==='market'){selectRole('traveler',{view:'market'});}else{const roles=[...new Set(requests.map(x=>x.details?.role).filter(x=>['host','traveler'].includes(x)))];if(roles.length===1)selectRole(roles[0]);else{setText('welcome',t('Choose how you use Clubika'));$('role-tabs').hidden=true;$('new-host').hidden=true;$('new-traveler').hidden=true;$('market-nav').hidden=true;for(const id of ['my-requests','market','applications'])$(id).hidden=true;}}
  }catch(e){clearSession(errorMessage(e));throw e;}
 }
 function fillAuth(){
@@ -302,7 +333,7 @@ function setupChat(){
  try{const result=await api('/account/applications/'+encodeURIComponent(currentApplication.applicationId)+'/messages',{method:'POST',privateRequest:true,body:{...body,idempotencyKey:retryKey(f,body)}});if(!Number.isInteger(result.data.seq)||result.data.from!=='me'||result.data.text!==body.text)throw new ApiError(502);resetKey(f);f.reset();status(f.querySelector('[role=status]'),t('Message sent.'));await loadMessages();}catch(e){status(f.querySelector('[role=status]'),errorMessage(e),true);}
  }));
 }
-for(const link of document.querySelectorAll('.locale-switch')){const next=new URL(link.href,location.origin),params=new URLSearchParams(location.search);if(['host','traveler'].includes(params.get('role')))next.searchParams.set('role',params.get('role'));if(params.get('view')==='market')next.searchParams.set('view','market');link.href=next.href;link.addEventListener('click',ev=>{if(token&&!confirm(t('Changing language opens another page. Save changes first; you may need to sign in again.')))ev.preventDefault();});}
+for(const link of document.querySelectorAll('.locale-switch')){const next=new URL(link.href,location.origin),params=new URLSearchParams(location.search);if(['host','traveler'].includes(params.get('role')))next.searchParams.set('role',params.get('role'));if(params.get('view')==='market')next.searchParams.set('view','market');if(externalRequested)next.searchParams.set('opportunity',externalId);link.href=next.href;link.addEventListener('click',ev=>{if(token&&!confirm(t('Changing language opens another page. Save changes first; you may need to sign in again.')))ev.preventDefault();});}
 for(const b of document.querySelectorAll('.close-dialog'))b.addEventListener('click',()=>b.closest('dialog').close());
-if(enabled){$('unavailable').hidden=true;$('auth').hidden=false;setupChecks();fillAuth();setupEditor();setupMarket();setupChat();for(const b of document.querySelectorAll('[data-role]'))b.addEventListener('click',()=>selectRole(b.dataset.role));for(const tab of document.querySelectorAll('[data-view]'))tab.addEventListener('click',()=>showView(tab.dataset.view));}
+if(enabled){$('unavailable').hidden=true;$('auth').hidden=false;clearExternal();$('external-retry')?.addEventListener('click',loadExternal);setupChecks();fillAuth();setupEditor();setupMarket();setupChat();for(const b of document.querySelectorAll('[data-role]'))b.addEventListener('click',()=>selectRole(b.dataset.role));for(const tab of document.querySelectorAll('[data-view]'))tab.addEventListener('click',()=>showView(tab.dataset.view));}
 })();
