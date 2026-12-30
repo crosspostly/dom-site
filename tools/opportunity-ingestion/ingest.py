@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic, conservative opportunity catalogue collector. Python 3.10+ stdlib."""
 import argparse, datetime as dt, hashlib, html, json, os, re, ssl, sys, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -13,7 +14,7 @@ MAX_BYTES = 2_000_000
 MAX_DISCOVERY = 40
 PUBLIC_KEYS = ('id','name','country','city','kind','benefit','requirements','firstSeen','lastChecked','reviewBy','status','expiresOn')
 DATE_FIELDS = ('firstSeen','lastChecked','reviewBy','expiresOn')
-PRIVATE_PATTERN = re.compile(r'https?://|mailto:|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}',re.I)
+PRIVATE_PATTERN = re.compile(r'https?://|mailto:|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+\d[\d ()-]{7,20}',re.I)
 DISCOVERY_PATTERN = re.compile(r'(?:^|[/_-])(?:media|press|creators?|influencers?|collabs?|collaborations?|partnerships?|volunteer(?:ing)?|internships?|work-exchange|jobs|careers)(?:[/_.?-]|$)',re.I)
 PAID_PATTERN = re.compile(r'\b(?:participation fee|mandatory donation|per person per day|membership required|paid membership|additional fee)\b',re.I)
 CLOSED_PATTERN = re.compile(r'\b(?:applications? (?:are |is )?closed|no longer accepting applications|programme (?:is |has been )?(?:cancelled|canceled|closed))\b',re.I)
@@ -102,16 +103,16 @@ class Fetcher:
             with self.opener.open(Request(u,headers={'User-Agent':BOT,'Accept':'text/html,application/xml,text/xml,application/rss+xml,text/plain;q=0.9'}),timeout=12) as r:
                 b=r.read(MAX_BYTES+1)
                 if len(b)>MAX_BYTES:return (0,'','oversize',{})
-                return (r.status,b.decode('utf-8','replace'),'',dict(r.headers))
-        except HTTPError as e:return (e.code,'','http',dict(e.headers))
+                return (r.status,b.decode('utf-8','replace'),'',{k.lower():v for k,v in r.headers.items()})
+        except HTTPError as e:return (e.code,'','http',{k.lower():v for k,v in e.headers.items()})
         except (URLError,TimeoutError,OSError,ssl.SSLError) as e:return (0,'','unreachable',{})
     def _get_robots(self,u,allowed):
         o=origin(u)
         if o in self.robots:return self.robots[o]
         # Robots on origin only, never follow cross-origin redirects automatically.
         status,body,err,headers=self._request(o+'/robots.txt')
-        if status in (301,302,307,308) and headers.get('Location'):
-            dest=urljoin(o+'/robots.txt',headers['Location'])
+        if status in (301,302,307,308) and headers.get('location'):
+            dest=urljoin(o+'/robots.txt',headers['location'])
             if origin(dest)==o:status,body,err,headers=self._request(dest)
         if status==404: result=('absent','')
         elif status==200 and not re.search(r'<html|<!doctype',body[:1000],re.I):result=('ok',body)
@@ -133,17 +134,33 @@ class Fetcher:
             self.last[o]=time.monotonic()
             status,body,error,headers=self._request(u)
             if status in (301,302,303,307,308):
-                try:dest=canonical(urljoin(u,headers.get('Location','')))
+                try:dest=canonical(urljoin(u,headers.get('location','')))
                 except ValueError:return {'result':'blocked_redirect','url':u}
                 if origin(dest) not in allowed:return {'result':'blocked_redirect','url':u}
                 u=dest;continue
             if status==200:
-                typ=headers.get('Content-Type','').lower()
+                typ=headers.get('content-type','').lower()
                 if not any(x in typ for x in ('text/','xml','json','html')):return {'result':'unsupported_mime','url':u}
                 result={'result':'ok','url':u,'body':body,'contentType':typ}
             else:result={'result':'http_'+str(status) if status else error,'url':u}
             self.cache[u]=result;return result
         return {'result':'redirect_limit','url':u}
+
+def prefetch(registry,fetcher,discover):
+    groups={}
+    for s in registry['sources']:
+        if s.get('adapter') not in ('official_page','official_discovery','public_index'):continue
+        try:o=origin(s['url'])
+        except ValueError:continue
+        groups.setdefault(o,[]).append(s)
+    def group(sources):
+        for s in sources:
+            allowed=set(s['origins'])
+            r=fetcher.fetch(s['url'],allowed)
+            if r['result']=='ok':
+                for u in s.get('contactPages',[]) + (s.get('discoveryPages',[])[:3] if discover else []):
+                    fetcher.fetch(u,allowed)
+    with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(group,groups.values()))
 
 def approved_contacts(page, source, provenance):
     out=[]
@@ -304,7 +321,8 @@ def main():
     repo=Path(__file__).resolve().parents[2]
     if out==repo or repo in out.parents:ap.error('private output must be outside public repository')
     prior=read_json(out/'state.json') if (out/'state.json').exists() else {}
-    result=run(read_json(args.registry),read_json(args.catalog),prior,Fetcher(),args.day,dict(x.split('=',1) for x in args.approve),args.discover)
+    registry=read_json(args.registry);fetcher=Fetcher();prefetch(registry,fetcher,args.discover)
+    result=run(registry,read_json(args.catalog),prior,fetcher,args.day,dict(x.split('=',1) for x in args.approve),args.discover)
     for key,value in result.items():write_json(out/(key+'.json'),value)
     print(json.dumps({'counts':result['counts'],'sources':len(result['sourceStatus']),
                       'outcomes':{x:sum(y['outcome']==x for y in result['sourceStatus']) for x in sorted({y['outcome'] for y in result['sourceStatus']})},
