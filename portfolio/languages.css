@@ -1,0 +1,9 @@
+/* Persistent, direct language routes; all six choices available without JavaScript. */
+.portfolio-langbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:12px 18px}
+.portfolio-langbar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:nowrap;padding:7px 12px;border:1px solid #ded5e1;background:#fff;color:#583876;border-radius:999px;font:600 .92rem/1.35 system-ui,sans-serif;text-decoration:none}
+.portfolio-langbar a[aria-current="page"]{background:#583876;color:#fff;border-color:#583876}
+.portfolio-langbar a:hover,.portfolio-langbar a:focus-visible{outline:2px solid #583876;outline-offset:2px}
+.locale-hero h1{font-size:clamp(2rem,5vw,4rem);line-height:1.12;overflow-wrap:anywhere}
+.locale-cover{max-width:800px}.locale-cover img{width:100%;height:auto}
+#catalog .case{scroll-margin-top:18px}.portfolio-langbar~main h1,.portfolio-langbar~main h2,.portfolio-langbar~main h3{word-break:normal;overflow-wrap:anywhere}
+@media (max-width:500px){.portfolio-langbar{gap:6px}.portfolio-langbar a{flex:1 1 28%;padding-inline:7px;min-width:0;white-space:normal}.locale-cover{margin-inline:0}}
