@@ -1,0 +1,10 @@
+/* Photo-study case: original-pixel cover, then clearly labelled full-frame studies. */
+.kombat-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kombat-gallery .shot img{aspect-ratio:auto!important;object-fit:contain!important;max-height:640px;background:#f1eef2}
+.kombat-gallery .shot figcaption span{font-size:.88rem;line-height:1.45}
+.kombat-project-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.kombat-project-card>img{display:block;width:100%;height:100%;max-height:320px;object-fit:cover;aspect-ratio:4/3}
+.kombat-project-card>div{min-width:0}
+.kombat-cover{max-width:900px;margin:0 auto 24px}
+.kombat-cover img{display:block;width:100%;height:auto!important;max-height:none!important}
+@media(max-width:650px){.kombat-gallery,.kombat-project-card{grid-template-columns:1fr}.kombat-project-card>img{height:auto;max-height:none}}
