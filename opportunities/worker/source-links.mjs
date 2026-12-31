@@ -3,6 +3,24 @@ const SITE='https://clubika.online';
 const AUTH='https://clubika-hospitality.sheepoff.workers.dev/api/pilot/account/me';
 const CATALOG=SITE+'/opportunities/catalog.json';
 const ID=/^[a-z0-9][a-z0-9-]{0,79}$/;
+const DAY=/^\d{4}-\d{2}-\d{2}$/;
+const dayValid=v=>typeof v==='string'&&DAY.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const PUBLIC_KEYS=['id','name','country','city','kind','benefit','requirements','firstSeen','lastChecked','reviewBy','status','expiresOn'];
+const CONTACT_PATTERN=/https?:\/\/|www\.|mailto:|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+\d[\d ()-]{7,20}/i;
+function cleanText(value){if(typeof value!=='string'||!value.trim()||value.length>1500||CONTACT_PATTERN.test(value))throw new Error('unsafe public metadata');return value;}
+function bilingual(value){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['en','ru'].includes(k)))throw new Error('invalid bilingual metadata');return {en:cleanText(value.en),ru:cleanText(value.ru)};}
+function projectPublic(snapshot){
+ if(snapshot?.schemaVersion!==1||typeof snapshot.runId!=='string'||snapshot.publicCatalog?.schemaVersion!==2||!Array.isArray(snapshot.publicCatalog.entries)||snapshot.publicCatalog.entries.length>5000)throw new Error('invalid snapshot');
+ const seen=new Set(),entries=snapshot.publicCatalog.entries.map(r=>{
+  if(!r||Object.keys(r).some(k=>!PUBLIC_KEYS.includes(k))||typeof r.id!=='string'||!ID.test(r.id)||seen.has(r.id)||typeof r.country!=='string'||!/^[A-Z]{2}$/.test(r.country)||!['hosted','inquiry'].includes(r.kind)||!['open','review','closed','expired'].includes(r.status)||!dayValid(r.firstSeen)||!dayValid(r.lastChecked)||!dayValid(r.reviewBy)||!(r.expiresOn==null||dayValid(r.expiresOn)))throw new Error('invalid public metadata');
+  seen.add(r.id);return {id:r.id,name:cleanText(r.name),country:r.country,city:bilingual(r.city),kind:r.kind,benefit:bilingual(r.benefit),requirements:bilingual(r.requirements),firstSeen:r.firstSeen,lastChecked:r.lastChecked,reviewBy:r.reviewBy,status:r.status,expiresOn:r.expiresOn??null};
+ });return {schemaVersion:2,entries};}
+async function currentSnapshot(env){
+ if(!env.OPPORTUNITY_STORE||typeof env.OPPORTUNITY_STORE.get!=='function')throw new Error('private snapshot binding missing');
+ const s=await env.OPPORTUNITY_STORE.get('current',{type:'json'});
+ if(!s||typeof s.privateLinks!=='object'||s.privateLinks===null||Array.isArray(s.privateLinks))throw new Error('private map missing');return s;
+}
+
 function headers(origin){
  const h={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store, max-age=0','Vary':'Origin','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
  if(origin===SITE){h['Access-Control-Allow-Origin']=SITE;h['Access-Control-Allow-Methods']='GET, OPTIONS';h['Access-Control-Allow-Headers']='Authorization';}
@@ -49,7 +67,14 @@ function resolveRecord(record){
 export function createWorker({requestFetch=fetch,clock=Date.now}={}){
  return {async fetch(request,env){
   const origin=request.headers.get('Origin');if(origin!==SITE)return answer(request,403,{error:'origin_not_allowed'});
-  const url=new URL(request.url),match=url.pathname.match(/^\/source\/([a-z0-9][a-z0-9-]{0,79})$/);
+  const url=new URL(request.url),coherent=env.COHERENT_SNAPSHOT_ENABLED==='true';
+  // Explicit opt-in after migration; default remains the current production path.
+  if(coherent&&url.pathname==='/catalog/v2'&&!url.search){
+   if(request.method==='OPTIONS')return answer(request,204,null);
+   if(request.method!=='GET')return answer(request,405,{error:'method_not_allowed'});
+   try{const snapshot=await currentSnapshot(env);return answer(request,200,projectPublic(snapshot));}catch{return answer(request,503,{error:'catalog_unavailable'});}
+  }
+  const match=url.pathname.match(/^\/source\/([a-z0-9][a-z0-9-]{0,79})$/);
   if(!match || url.search || !ID.test(match[1]))return answer(request,404,{error:'not_found'});
   if(request.method==='OPTIONS')return answer(request,204,null);
   if(request.method!=='GET')return answer(request,405,{error:'method_not_allowed'});
@@ -67,13 +92,17 @@ export function createWorker({requestFetch=fetch,clock=Date.now}={}){
   }catch{return answer(request,503,{error:'sign_in_unavailable'});}
   // Look up source server-side only; fresh catalogue metadata independently determines availability.
   try{
-   const map=JSON.parse(env.LINKS_JSON||'{}');
+   const snapshot=coherent?await currentSnapshot(env):null;
+   const map=coherent?snapshot.privateLinks:JSON.parse(env.LINKS_JSON||'{}');
    const id=match[1];
    if(!map || !Object.hasOwn(map,id))return answer(request,404,{error:'source_unavailable'});
    const record=resolveRecord(map[id]);
-   const publicData=await requestFetch(CATALOG,{method:'GET',headers:{Accept:'application/json','Cache-Control':'no-store'},redirect:'error',cache:'no-store'});
-   if(publicData.status!==200)return answer(request,503,{error:'catalog_unavailable'});
-   const catalogue=await publicData.json();
+   let catalogue;
+   if(coherent){catalogue=projectPublic(snapshot);}else{
+    const publicData=await requestFetch(CATALOG,{method:'GET',headers:{Accept:'application/json','Cache-Control':'no-store'},redirect:'error',cache:'no-store'});
+    if(publicData.status!==200)return answer(request,503,{error:'catalog_unavailable'});
+    catalogue=await publicData.json();
+   }
    if(!Array.isArray(catalogue.entries))return answer(request,503,{error:'catalog_unavailable'});
    const entries=catalogue.entries.filter(x=>x?.id===id);
    const today=new Date(clock()+7*60*60*1000).toISOString().slice(0,10);
