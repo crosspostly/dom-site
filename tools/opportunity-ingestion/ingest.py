@@ -318,7 +318,11 @@ def run(registry,catalog,prior,fetcher,day,accept_baseline=False,discover=False)
         if record.get('status')=='open' and (day>record['reviewBy'] or record['lastChecked']>day or sid not in private_links):record['status']='review';private_links.pop(sid,None)
     publ={'schemaVersion':2,'entries':[public_record(entries[x]) for x in sorted(entries)]}
     active=sum(e['status']=='open' and e['lastChecked']<=day<=e['reviewBy'] and (not e['expiresOn'] or day<=e['expiresOn']) for e in publ['entries'])
-    known={canonical(s['url']) for s in registry['sources'] if s.get('url') and s['url'].startswith('https://')}
+    known=set()
+    for s in registry['sources']:
+        if not s.get('url') or not s['url'].startswith('https://'):continue
+        try:known.add(canonical(s['url']))
+        except ValueError:continue  # Invalid/unsupported registry rows cannot abort the entire dry-run.
     candidates=[{'id':'candidate-'+digest(u)[:20],'url':u,'status':'unverified_discovery',**candidate_urls[u]} for u in sorted(set(candidate_urls)-known)]
     return {'public':publ,'privateLinks':private_links,'state':state,'sourceStatus':status,'handoff':list(handoff.values()),
             'discovery':candidates,'counts':{'total':len(entries),'active':active,'inactive':len(entries)-active,'archived':len(state['archive'])}}
