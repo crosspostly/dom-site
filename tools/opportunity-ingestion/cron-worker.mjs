@@ -8,6 +8,7 @@ const PRIVATE=/https?:\/\/|mailto:|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+\d[\d ()-]{7,20
 const DISCOVERY=/(?:^|[/_-])(?:media|press|creators?|influencers?|collabs?|collaborations?|partnerships?|volunteer(?:ing)?|internships?|work-exchange|jobs|careers)(?:[/_.?-]|$)/i;
 const CLOSED=/\b(?:applications? (?:are |is )?closed|no longer accepting applications|programme (?:is |has been )?(?:cancelled|canceled|closed))\b/i;
 const ADAPTERS=new Set(['official_page','official_discovery','public_index']);
+const networkAllowed=s=>ADAPTERS.has(s?.adapter)&&(s.adapter!=='public_index'||(s.automatedFetchPermitted===true&&Boolean(s.automationPermissionEvidence)));
 const isoDay=(n=Date.now())=>new Date(n+7*3600_000).toISOString().slice(0,10);
 const future=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400_000).toISOString().slice(0,10);
 const enc=new TextEncoder();
@@ -23,7 +24,8 @@ function makeFetcher(fetchImpl,allowed){let n=0;const rob=new Map(),last=new Map
 return async function get(value){const url=validUrl(value,allowed);if(!url)return {result:'blocked_origin'};const o=new URL(url).origin;if(!rob.has(o)){const rr=await req(o+'/robots.txt',24*1024);if(rr.result==='http_404')rob.set(o,'');else if(rr.result==='ok'&&!/<html|<!doctype/i.test(rr.text.slice(0,500)))rob.set(o,rr.text);else return {result:'robots_unavailable'}}const d=robots(rob.get(o),url);if(!d.allow)return {result:'robots_disallowed'};if(d.delay>15)return {result:'crawl_delay_deferred'};const delay=d.delay*1000-(Date.now()-(last.get(o)||0));if(delay>0)await new Promise(r=>setTimeout(r,delay));last.set(o,Date.now());const r=await req(url,MAX_BODY);return {...r,url}}
 }
 function businessContacts(source,text,markup,url){const found=[];for(const c of source.contacts||[]){if(c.kind==='email'&&text.toLowerCase().includes(c.value.toLowerCase())||c.kind==='email'&&markup.toLowerCase().includes('mailto:'+c.value.toLowerCase()))found.push({kind:'email',value:c.value,sourceUrl:url});else if(c.kind==='form'&&c.value===url&&/<form\b/i.test(markup))found.push({kind:'form',value:c.value,sourceUrl:url});else if(c.kind==='whatsapp'&&/whatsapp/i.test(text)&&text.replace(/\D/g,'').includes(c.value.replace(/\D/g,'')))found.push({kind:'whatsapp',value:c.value,sourceUrl:url})}return found}
-export async function one(source,previous,day,fetchImpl){const get=makeFetcher(fetchImpl,source.origins||[]);const r=await get(source.url);const result={id:source.id,outcome:r.result,parserVersion:VERSION,candidates:[],contacts:[]};
+export async function one(source,previous,day,fetchImpl){if(!networkAllowed(source))return {id:source.id,outcome:'access_not_authorized',parserVersion:VERSION,candidates:[],contacts:[]};
+const get=makeFetcher(fetchImpl,source.origins||[]);const r=await get(source.url);const result={id:source.id,outcome:r.result,parserVersion:VERSION,candidates:[],contacts:[]};
 if(r.result!=='ok')return result;
 if(!/(?:text\/|xml|html)/i.test(r.type)){result.outcome='unsupported_mime';return result}
 if(source.adapter==='public_index'){result.outcome='index_read';result.candidates=links(r.url,r.text,source.origins||[],new RegExp(source.linkPattern,'i')).map(url=>({url,sourceId:source.id,sourceIndexUrl:r.url,routeAccess:source.routeAccess||'native_application_unknown'}));return result}
@@ -47,7 +49,7 @@ for(const [id,e] of entries){if(e.expiresOn&&day>e.expiresOn)e.status='expired';
 const sorted=[...entries.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(publicRecord);
 return {schemaVersion:1,runId:c.runId,generatedOn:day,publicCatalog:{schemaVersion:2,entries:sorted},privateLinks:map,state:{sources:proofs,archive},counts:count(sorted,day,archive),discovery:[...discovered.values()],handoff:[...handoff.values()]}}
 export async function tick(env,scheduledTime,fetchImpl=fetch){const kv=env.OPPORTUNITY_STORE;if(!kv)throw Error('missing private OPPORTUNITY_STORE');const read=k=>kv.get(k,{type:'json'});const write=(k,v)=>kv.put(k,JSON.stringify(v));
-const registry=await read('registry');if(!registry?.version)throw Error('registry version required');const active=(registry?.sources||[]).filter(s=>ADAPTERS.has(s.adapter));if(!active.length)throw Error('empty source registry');const tickId=new Date(scheduledTime).toISOString().slice(0,16);const day=isoDay(scheduledTime);
+const registry=await read('registry');if(!registry?.version)throw Error('registry version required');const active=(registry?.sources||[]).filter(networkAllowed);if(!active.length)throw Error('empty source registry');const tickId=new Date(scheduledTime).toISOString().slice(0,16);const day=isoDay(scheduledTime);
 if((await read('tick:last'))===tickId)return {status:'duplicate_skipped'};
 let c=await read('cycle');if(!c){const base=await read('current');if(!base?.publicCatalog||!base.privateLinks)throw Error('missing coherent private seed snapshot');c={runId:tickId,registryVersion:registry.version||registry.schemaVersion,base,results:{},cursor:0,lastTick:null}}if(c.lastTick===tickId)return {status:'duplicate_skipped'};if(c.registryVersion!==(registry.version||registry.schemaVersion))throw Error('registry changed during cycle; operator reset required');
 if(c.cursor<active.length){const s=active[c.cursor];const prev=c.base.state?.sources?.[s.id];c.results[s.id]=await one(s,prev,day,fetchImpl);c.cursor++;c.lastTick=tickId;await write('cycle',c);await write('tick:last',tickId)}

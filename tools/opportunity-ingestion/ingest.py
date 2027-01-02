@@ -146,10 +146,18 @@ class Fetcher:
             self.cache[u]=result;return result
         return {'result':'redirect_limit','url':u}
 
+def network_allowed(source):
+    """Deny public platform indices by default; robots alone cannot override source terms."""
+    mode=source.get('adapter')
+    if mode in ('official_page','official_discovery'):
+        return True
+    return (mode=='public_index' and source.get('automatedFetchPermitted') is True
+            and bool(source.get('automationPermissionEvidence')))
+
 def prefetch(registry,fetcher,discover):
     groups={}
     for s in registry['sources']:
-        if s.get('adapter') not in ('official_page','official_discovery','public_index'):continue
+        if not network_allowed(s):continue
         try:o=origin(s['url'])
         except ValueError:continue
         groups.setdefault(o,[]).append(s)
@@ -231,6 +239,9 @@ def run(registry,catalog,prior,fetcher,day,accept_baseline=False,discover=False)
         report={'id':sid,'adapter':mode,'outcome':'not_run'}
         status.append(report)
         if mode not in ('official_page','official_discovery','public_index'):continue
+        if not network_allowed(s):
+            report['outcome']='access_not_authorized'
+            continue
         allowed=set(s['origins'])
         try:u=canonical(s['url'])
         except ValueError:report['outcome']='blocked_invalid_url';continue
@@ -304,7 +315,7 @@ def run(registry,catalog,prior,fetcher,day,accept_baseline=False,discover=False)
         if record.get('expiresOn') and day>record['expiresOn']:
             record['status']='expired';state['archive'].setdefault(sid,{'reason':'explicit_expiry','date':day})
             private_links.pop(sid,None)
-        if record.get('status')=='open' and (day>record['reviewBy'] or record['lastChecked']>day):record['status']='review';private_links.pop(sid,None)
+        if record.get('status')=='open' and (day>record['reviewBy'] or record['lastChecked']>day or sid not in private_links):record['status']='review';private_links.pop(sid,None)
     publ={'schemaVersion':2,'entries':[public_record(entries[x]) for x in sorted(entries)]}
     active=sum(e['status']=='open' and e['lastChecked']<=day<=e['reviewBy'] and (not e['expiresOn'] or day<=e['expiresOn']) for e in publ['entries'])
     known={canonical(s['url']) for s in registry['sources'] if s.get('url') and s['url'].startswith('https://')}
