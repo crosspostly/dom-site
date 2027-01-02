@@ -55,9 +55,28 @@ class Test(unittest.TestCase):
         r=call(body='<a href="/media">Media</a> Hosted stay photos',discover=True)
         self.assertEqual(r['discovery'][0]['status'],'unverified_discovery')
     def test_public_index_discovery(self):
-        s=source();s.update(adapter='public_index',linkPattern=r'/positions/\d+')
+        s=source();s.update(adapter='public_index',linkPattern=r'/positions/\d+',automatedFetchPermitted=True,automationPermissionEvidence='https://example.invalid/terms')
         r=call(src=[s],body='<a href="/positions/123">Listing</a>')
         self.assertEqual(r['discovery'][0]['routeAccess'],'native_or_membership_unknown')
+    def test_unsupported_existing_record_is_not_active_without_private_link(self):
+        s=source();s['adapter']='unimplemented_or_access_limited'
+        r=call(src=[s])
+        self.assertEqual(r['counts']['active'],0)
+        self.assertEqual(r['public']['entries'][0]['status'],'review')
+        self.assertEqual(r['privateLinks'],{})
+    def test_public_index_permission_before_any_fetch_or_prefetch(self):
+        class NoFetch:
+            def fetch(self,*args):raise AssertionError('network must remain untouched')
+        s=source();s.update(adapter='public_index',linkPattern='/positions/')
+        registry={'sources':[s]}
+        prefetch(registry,NoFetch(),True)
+        r=run(registry,{'entries':[record()]},{},NoFetch(),'2026-12-31')
+        self.assertEqual(r['sourceStatus'][0]['outcome'],'access_not_authorized')
+        self.assertEqual(r['counts']['active'],0)
+        self.assertEqual(r['discovery'],[])
+    def test_public_index_requires_permission_evidence_too(self):
+        s=source();s.update(adapter='public_index',automatedFetchPermitted=True)
+        self.assertFalse(network_allowed(s))
     def test_public_rejects_contact(self):
         a=record();a['requirements']['en']='mail test@example.invalid'
         with self.assertRaises(ValueError):public_record(a)
