@@ -1,4 +1,4 @@
-@import url("/assets/varsmana-theme.css?v=20270102-1");
+@import url("/assets/varsmana-theme.css?v=20270102-2");
 
 /* DOM studio layout using the shared Varsmana theme. */
 
@@ -1438,3 +1438,4 @@ p { margin: 0; }
 .btn { border-radius: var(--vars-control-radius); }
 .brand svg path { fill: var(--vars-accent); }
 .nav a.platform-link { font-weight: 700; color: var(--vars-accent); }
+

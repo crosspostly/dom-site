@@ -38,3 +38,20 @@
 @media (max-width: 54rem) {
   .vars-wordmark small { display: none; }
 }
+.vars-context-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: .35rem .75rem;
+  border: 1px solid var(--vars-line);
+  border-radius: var(--vars-control-radius);
+  color: var(--vars-accent);
+  background: var(--vars-surface);
+  font: 700 .88rem/1.2 var(--vars-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.vars-context-link:hover { background: var(--vars-soft); }
+.vars-context-link:focus-visible { outline: 3px solid var(--vars-focus); outline-offset: 3px; }

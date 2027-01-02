@@ -2,3 +2,6 @@
 
 .op-card, .op-stat, .op-notice { border-radius: var(--vars-card-radius); }
 .op-filters select { border-color: var(--vars-input-line); border-radius: var(--vars-control-radius); }
+@media (max-width: 37rem) {
+  .top-inner > .button.secondary:not(.locale-switch) { display: none; }
+}
