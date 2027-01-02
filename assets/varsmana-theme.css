@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  --vars-paper: #f8f6fb;
+  --vars-surface: #fff;
+  --vars-soft: #eee8f5;
+  --vars-ink: #241831;
+  --vars-muted: #62566e;
+  --vars-line: #ddd4e6;
+  --vars-input-line: #9783a8;
+  --vars-accent: #5d388a;
+  --vars-accent-deep: #34204b;
+  --vars-on-dark: #d8b9f0;
+  --vars-focus: #8c4cb9;
+  --vars-heading: Georgia, "Times New Roman", serif;
+  --vars-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vars-control-radius: .28rem;
+  --vars-card-radius: .65rem;
+  --vars-shadow: 0 14px 45px rgba(52, 32, 75, .08);
+}
+
+.vars-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .68rem;
+  color: var(--vars-ink);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.vars-wordmark strong {
+  font: 700 1.45rem/1.12 var(--vars-heading);
+  letter-spacing: -.05em;
+}
+.vars-wordmark small {
+  color: var(--vars-muted);
+  font: 400 .88rem/1.3 var(--vars-body);
+  letter-spacing: 0;
+}
+@media (max-width: 54rem) {
+  .vars-wordmark small { display: none; }
+}

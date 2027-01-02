@@ -1,20 +1,22 @@
-/* DOM — studio site. Palette and type taken from the DOM wordmark. */
+@import url("/assets/varsmana-theme.css?v=20270102-1");
+
+/* DOM studio layout using the shared Varsmana theme. */
 
 :root {
-  --ink: #131728;
-  --ink-soft: #242a45;
-  --paper: #ffffff;
-  --sand: #f4f0e9;
-  --sand-deep: #ebe5db;
-  --line: #e2ddd3;
+  --ink: var(--vars-ink);
+  --ink-soft: var(--vars-accent-deep);
+  --paper: var(--vars-paper);
+  --sand: var(--vars-soft);
+  --sand-deep: var(--vars-line);
+  --line: var(--vars-line);
   --line-dark: rgba(255, 255, 255, 0.14);
-  --acc: #c4615a;
-  --acc-deep: #a84e48;
-  --muted: #6a7086;
+  --acc: var(--vars-accent);
+  --acc-deep: var(--vars-accent-deep);
+  --muted: var(--vars-muted);
   --muted-dark: #a8adc0;
   --live: #3f8f65;
 
-  --display: "Onest", "Golos Text", system-ui, sans-serif;
+  --display: var(--vars-heading);
   --body: "Golos Text", "Onest", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -1430,3 +1432,9 @@ p { margin: 0; }
   .steps { grid-template-columns: 1fr; }
   .hero__cta .btn { width: 100%; }
 }
+
+.hero h1 em, .step__num, .mail:hover { color: var(--vars-on-dark); }
+.mail { border-bottom-color: var(--vars-on-dark); }
+.btn { border-radius: var(--vars-control-radius); }
+.brand svg path { fill: var(--vars-accent); }
+.nav a.platform-link { font-weight: 700; color: var(--vars-accent); }
