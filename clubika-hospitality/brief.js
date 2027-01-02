@@ -92,7 +92,18 @@ const securityConfigured=emailOtp||(securityMode==='managed'&&typeof config.turn
     form.querySelector('.copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(ev.currentTarget.dataset.message);setStatus(form,t('Draft copied. Nothing has been sent yet.'));}catch{setStatus(form,t('Copying is unavailable. Open the email draft instead.'),true);}});
   }
   if(serverEnabled&&!accountReady){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.onload=()=>{for(const node of document.querySelectorAll('[data-challenge]'))node.dataset.widget=window.turnstile.render(node,{sitekey:config.turnstileSiteKey,theme:'light'});};script.onerror=()=>{for(const form of forms)setStatus(form,t('Security service unavailable. Please try later.'),true);};document.head.append(script);}
-  const slides=[...document.querySelectorAll('[data-slide]')], dots=[...document.querySelectorAll('[data-show]')], pause=document.querySelector('#pause');let index=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;
+  const intakePanel=document.querySelector('details[data-intake-panel]');
+  if(intakePanel){
+    const revealIntake=()=>{
+      const target=document.getElementById(location.hash.slice(1));
+      if(target&&intakePanel.contains(target))intakePanel.open=true;
+    };
+    revealIntake();
+    window.addEventListener('hashchange',revealIntake);
+  }
+
+  const slides=[...document.querySelectorAll('[data-slide]')], dots=[...document.querySelectorAll('[data-show]')], pause=document.querySelector('#pause');if(!pause||!slides.length||dots.length!==slides.length)return;
+  let index=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;
   const show=i=>{index=i;slides.forEach((el,j)=>el.hidden=i!==j);dots.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));};
   const schedule=()=>{clearInterval(timer);pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?t('Resume rotation'):t('Pause rotation');if(!paused)timer=setInterval(()=>{if(!document.hidden&&!document.querySelector('.showcase').contains(document.activeElement)&&!document.querySelector('.showcase').matches(':hover'))show((index+1)%slides.length);},6500);};
   dots.forEach((el,i)=>el.addEventListener('click',()=>{paused=true;show(i);schedule();}));pause.addEventListener('click',()=>{paused=!paused;schedule();});schedule();
